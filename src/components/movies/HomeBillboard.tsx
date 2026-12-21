@@ -36,7 +36,7 @@ export function HomeBillboard({ movie }: { movie: Movie }) {
     "https://joy1.videvo.net/videvo_files/video/free/2014-12/mp4_main/Night_Sky_Timelapse_Video_Background_Loop_HD_Free.mp4";
 
   return (
-    <div className="relative -mt-24 w-full h-[90vh] min-h-[700px] flex items-center overflow-hidden md:-mt-28">
+    <div data-theme-cinematic className="relative -mt-24 w-full h-[90vh] min-h-[700px] flex items-center overflow-hidden md:-mt-28">
       {/* 1. Background Video/Image Layer - UNDER navbar */}
       <div className="absolute inset-0 z-0">
         <motion.div

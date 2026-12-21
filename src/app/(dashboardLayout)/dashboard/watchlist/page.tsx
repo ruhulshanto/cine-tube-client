@@ -19,7 +19,7 @@ export default function DashboardWatchlistPage() {
   const { data: watchlistResponse, isLoading: watchlistLoading } = useQuery({
     queryKey: ["watchlist"],
     queryFn: () => getWatchlist(),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !authLoading,
   });
 
   const watchlist = watchlistResponse?.data || [];

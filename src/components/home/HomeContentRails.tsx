@@ -169,7 +169,10 @@ function RailHeader({
           <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_12px_rgba(229,9,20,0.45)]" />
           {eyebrow}
         </p>
-        <h2 className="text-3xl font-black leading-tight tracking-tighter text-white md:text-4xl">
+        <h2
+          style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+          className="text-4xl font-normal leading-none tracking-wider text-white md:text-5xl uppercase"
+        >
           {title}
         </h2>
       </div>
@@ -225,12 +228,12 @@ function RankedTrendingRail({
   isLoading?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
   const { data: watchlistResponse } = useQuery({
     queryKey: ["watchlist"],
     queryFn: getWatchlist,
-    enabled: !!user,
+    enabled: !!user && !authLoading,
   });
 
   // Match MovieHero: httpClient wraps response in { data: [] }
@@ -319,6 +322,7 @@ function RankedMovieCard({
       {/* Poster Card */}
       <Link href={`/movies/${movie.id}`} className={cn("relative z-10 block", interactiveCardClass)}>
         <motion.div
+          data-theme-cinematic
           whileHover={{ y: -5 }}
           transition={{ type: "spring", stiffness: 300, damping: 28 }}
           className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.02] ring-1 ring-white/5 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.8)] transition-all duration-500 group-hover:border-white/20 group-hover:shadow-[0_32px_60px_-12px_rgba(229,9,20,0.15)]"
@@ -441,6 +445,7 @@ function EditorialSpotlight({
   return (
     <section className="container mx-auto px-4 py-5 md:px-12 lg:px-20">
       <div
+        data-theme-cinematic
         className="group/spotlight relative block rounded-[2.5rem] outline-none"
       >
         <div className="relative min-h-[500px] overflow-hidden rounded-[2.5rem] border border-white/10 bg-black shadow-[0_42px_120px_-60px_rgba(0,0,0,0.95)] md:min-h-[580px]">
@@ -592,6 +597,7 @@ function CompactSignalCard({ movie, index }: { movie: Movie; index: number }) {
     <div className="group relative min-w-[340px] snap-start md:min-w-[420px]">
       <Link href={`/movies/${movie.id}`} className={cn("block", interactiveCardClass)}>
         <motion.div
+          data-theme-cinematic
           whileHover={{ y: -8, scale: 1.01 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
           className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-black/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.8)] ring-1 ring-white/5 transition-all duration-500 group-hover:border-primary/40 group-hover:shadow-[0_0_40px_rgba(229,9,20,0.15)]"
@@ -647,6 +653,7 @@ function PosterShelfCard({ movie, index }: { movie: Movie; index: number }) {
     <div className="group relative min-w-[200px] snap-start md:min-w-[260px]">
       <Link href={`/movies/${movie.id}`} className={cn("block", interactiveCardClass)}>
         <motion.div
+          data-theme-cinematic
           whileHover={{ y: -10, scale: 1.02 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
           className="relative aspect-[2/3] overflow-hidden rounded-[1.75rem] border border-white/10 bg-black/40 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.8)] ring-1 ring-white/5 transition-all duration-500 group-hover:border-primary/40 group-hover:shadow-[0_0_40px_rgba(229,9,20,0.2)]"

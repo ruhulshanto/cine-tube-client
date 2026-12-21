@@ -37,6 +37,11 @@ const axiosInstance = () => {
     return instance;
 };
 
+const logRequestError = (method: string, endpoint: string, error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) return;
+    console.error(`${method} request to ${endpoint} failed:`, error);
+};
+
 export interface ApiRequestOptions {
     params?: Record<string, unknown>;
     headers?: Record<string, string>;
@@ -51,7 +56,7 @@ const httpGet = async <TData>(endpoint: string, options?: ApiRequestOptions) : P
         });
         return response.data;
     } catch (error) {       
-        console.error(`GET request to ${endpoint} failed:`, error);
+        logRequestError('GET', endpoint, error);
         throw error;
     }
 }
@@ -64,7 +69,7 @@ const httpPost = async <TData>(endpoint: string, data: unknown, options?: ApiReq
         });
         return response.data;
     } catch (error) {
-        console.error(`POST request to ${endpoint} failed:`, error);
+        logRequestError('POST', endpoint, error);
         throw error;
     }
 }
@@ -77,7 +82,7 @@ const httpPut = async <TData>(endpoint: string, data: unknown, options?: ApiRequ
         });
         return response.data;
     } catch (error) {
-        console.error(`PUT request to ${endpoint} failed:`, error);
+        logRequestError('PUT', endpoint, error);
         throw error;
     }
 }
@@ -91,7 +96,7 @@ const httpPatch = async <TData>(endpoint: string, data: unknown, options?: ApiRe
         return response.data;
     }
     catch (error) {
-        console.error(`PATCH request to ${endpoint} failed:`, error);
+        logRequestError('PATCH', endpoint, error);
         throw error;
     }
 }
@@ -104,7 +109,7 @@ const httpDelete =  async <TData>(endpoint: string, options?: ApiRequestOptions)
         });
         return response.data;
     } catch (error) {
-        console.error(`DELETE request to ${endpoint} failed:`, error);
+        logRequestError('DELETE', endpoint, error);
         throw error;
     }
 }
@@ -125,7 +130,7 @@ const httpPostMultipart = async <TData>(endpoint: string, data: FormData): Promi
         });
         return response.data;
     } catch (error) {
-        console.error(`POST multipart to ${endpoint} failed:`, error);
+        logRequestError('POST multipart', endpoint, error);
         throw error;
     }
 };
@@ -145,7 +150,7 @@ const httpPatchMultipart = async <TData>(endpoint: string, data: FormData): Prom
         });
         return response.data;
     } catch (error) {
-        console.error(`PATCH multipart to ${endpoint} failed:`, error);
+        logRequestError('PATCH multipart', endpoint, error);
         throw error;
     }
 };

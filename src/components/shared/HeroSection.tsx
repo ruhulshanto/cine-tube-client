@@ -27,7 +27,7 @@ export function HeroSection({ movies = [], children }: HeroSectionProps) {
   const [isTrailerPlaying, setIsTrailerPlaying] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
   const currentMovie = movies[currentIndex] || null;
@@ -36,7 +36,7 @@ export function HeroSection({ movies = [], children }: HeroSectionProps) {
   const { data: watchlistResponse } = useQuery({
     queryKey: ["watchlist"],
     queryFn: () => getWatchlist(),
-    enabled: !!isAuthenticated,
+    enabled: !!isAuthenticated && !authLoading,
   });
   const watchlist = watchlistResponse?.data || [];
   const isInWatchlist = currentMovie
@@ -128,7 +128,11 @@ export function HeroSection({ movies = [], children }: HeroSectionProps) {
   }
 
   return (
-    <section ref={sectionRef} className="relative -top-28 w-full bg-black font-sans">
+    <section
+      ref={sectionRef}
+      data-theme-cinematic
+      className="relative -top-28 w-full bg-black font-sans"
+    >
       <div className="relative h-[calc(100vh+4rem)] w-full overflow-hidden">
         {/* Background Video/Image System */}
         <div className="absolute inset-0 z-0">
@@ -171,10 +175,10 @@ export function HeroSection({ movies = [], children }: HeroSectionProps) {
               </AnimatePresence>
 
               {/* Immersive Mixing Design Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/40 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/80 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-transparent to-transparent opacity-40" />
-              <div className="absolute inset-0 bg-black/5" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b]/95 via-[#0b0b0b]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-transparent to-transparent opacity-15" />
+              <div className="absolute inset-0 bg-black/[0.02]" />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -210,8 +214,8 @@ export function HeroSection({ movies = [], children }: HeroSectionProps) {
 
               {/* Movie Title — max 2 lines, font preserved */}
               <h1
-                style={{ fontFamily: "'Cooper Black', 'Alfa Slab One', serif" }}
-                className="text-4xl font-bold leading-[0.9] tracking-tight text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:text-5xl lg:text-6xl xl:text-7xl line-clamp-2"
+                style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+                className="text-5xl font-normal leading-[0.95] tracking-wide text-white drop-shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:text-6xl lg:text-7xl xl:text-8xl line-clamp-2"
               >
                 {currentMovie?.title}
               </h1>

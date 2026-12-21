@@ -18,14 +18,14 @@ export function WatchlistButton({
   className,
   variant = "circle" 
 }: WatchlistButtonProps) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
 
   // Matches the exact pattern used in MovieHero.tsx
   const { data: watchlistResponse } = useQuery({
     queryKey: ["watchlist"],
     queryFn: () => getWatchlist(),
-    enabled: !!isAuthenticated,
+    enabled: !!isAuthenticated && !authLoading,
   });
 
   // watchlistResponse?.data is the actual array (httpClient wraps in { data: [] })

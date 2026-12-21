@@ -115,6 +115,7 @@ export function MoviePlayer({ movie, url, isOpen, onClose }: MoviePlayerProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        data-theme-cinematic
         className="fixed inset-0 z-[100] bg-black overflow-hidden flex items-center justify-center"
         onMouseMove={handleMouseMove}
       >

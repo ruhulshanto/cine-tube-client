@@ -5,6 +5,10 @@ import { DashboardShell } from "@/components/shared/DashboardShell";
 import { Navbar } from "@/components/shared/Navbar";
 import { usePathname } from "next/navigation";
 
+const dashboardFontStyle = {
+  fontFamily: "var(--font-geist-sans), Arial, sans-serif",
+};
+
 export default function DashboardLayout({
   children,
 }: {
@@ -15,7 +19,10 @@ export default function DashboardLayout({
 
   if (isUserPage) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#0b0b0b] text-foreground pt-16">
+      <div
+        className="flex min-h-screen flex-col bg-[#0b0b0b] text-foreground pt-16"
+        style={dashboardFontStyle}
+      >
         <Navbar />
         <div className="flex flex-1 flex-col min-h-0">
           <DashboardShell>{children}</DashboardShell>
@@ -26,7 +33,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b0b0b] text-foreground pt-16">
+    <div
+      className="flex min-h-screen flex-col bg-[#0b0b0b] text-foreground pt-16"
+      style={dashboardFontStyle}
+    >
       <Navbar />
       <div className="flex flex-1 min-h-0 flex-col">
         <DashboardShell>{children}</DashboardShell>

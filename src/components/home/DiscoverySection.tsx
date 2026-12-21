@@ -323,6 +323,7 @@ export function DiscoverySection({
                 >
                   <Link
                     href={`/movies?genre=${encodeURIComponent(genre)}&sortBy=createdAt&sortOrder=desc`}
+                    data-theme-cinematic
                     className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-500 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10"
                   >
                     {/* Image Overlay */}
@@ -364,7 +365,7 @@ export function DiscoverySection({
 
 function DiscoveryBackground({ movies }: { movies: Movie[] }) {
   return (
-    <div className="pointer-events-none absolute inset-0">
+    <div data-theme-discovery-background className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(255,255,255,0.08),transparent_32%),radial-gradient(circle_at_88%_18%,rgba(255,255,255,0.06),transparent_28%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(11,11,11,0.86)_45%,rgba(11,11,11,0.98))]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
       <div className="absolute -right-14 -top-14 hidden rotate-6 gap-3 opacity-[0.14] blur-[0.7px] lg:flex">
@@ -380,7 +381,10 @@ function DiscoveryBackground({ movies }: { movies: Movie[] }) {
           />
         ))}
       </div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,11,11,0.98),rgba(11,11,11,0.76)_56%,rgba(11,11,11,0.9))]" />
+      <div
+        data-theme-discovery-wash
+        className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,11,11,0.98),rgba(11,11,11,0.76)_56%,rgba(11,11,11,0.9))]"
+      />
       <div className="absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.18)_1px,transparent_1px)] [background-size:42px_42px]" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0b0b0b] to-transparent" />
     </div>
@@ -552,6 +556,7 @@ function SuggestionDropdown({
               {topSuggestion ? (
                 <Link
                   href={`/movies/${topSuggestion.id}`}
+                  data-theme-cinematic
                   className="group relative min-h-48 overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/[0.04]"
                 >
                   <img
@@ -644,6 +649,7 @@ function SuggestionDropdown({
                   <Link
                     key={movie.id}
                     href={`/movies/${movie.id}`}
+                    data-theme-cinematic
                     className="group relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]"
                   >
                     <img

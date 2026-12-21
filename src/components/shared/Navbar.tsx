@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -28,11 +29,14 @@ import {
   Shield,
   ShoppingBag,
   HelpCircle,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { HiOutlineMenu } from "react-icons/hi";
 import { NavDrawer } from "@/components/shared/NavDrawer";
 import { SearchModal } from "@/components/shared/SearchModal";
 import { useAuth } from "@/context/AuthContext";
+import { usePathname } from "next/navigation";
 
 const fullNavItems = [
   { label: "Home", href: "/", icon: Home },
@@ -96,6 +100,7 @@ const getDisplayName = (user: {
 };
 
 export function Navbar() {
+  const { resolvedTheme, setTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -103,6 +108,9 @@ export function Navbar() {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const pathname = usePathname();
+  const isDarkTheme = resolvedTheme !== "light";
+  const isOverCinematicHero = pathname === "/" && !scrolled;
   const profileImageUrl = user?.profileImage || user?.avatar || "";
   const displayName = user ? getDisplayName(user) : "User";
   const initials =
@@ -168,6 +176,9 @@ export function Navbar() {
   return (
     <>
       <nav
+        data-theme-navigation
+        data-theme-cinematic={isOverCinematicHero ? "" : undefined}
+        data-scrolled={scrolled ? "true" : "false"}
         className={`fixed top-0 left-0 z-50 w-full transition-all duration-300 ${scrolled ? "bg-black/80 backdrop-blur-md" : "bg-transparent"}`}
       >
         <div className="flex w-full h-16 items-center justify-between px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20">
@@ -264,6 +275,16 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              data-theme-toggle
+              onClick={() => setTheme(isDarkTheme ? "light" : "dark")}
+              aria-label={`Switch to ${isDarkTheme ? "light" : "dark"} mode`}
+              title={`Switch to ${isDarkTheme ? "light" : "dark"} mode`}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {isDarkTheme ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             {isLoading ? (
               <div className="h-10 w-10 rounded-full bg-white/10 animate-pulse" />
             ) : isAuthenticated && user ? (
@@ -314,6 +335,7 @@ export function Navbar() {
                           src={profileImageUrl}
                           alt={displayName}
                           fill
+                          sizes="36px"
                           className="object-cover"
                         />
                       ) : (

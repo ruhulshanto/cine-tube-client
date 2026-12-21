@@ -1,11 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "sonner";
 import { getCookie, removeCookie, setCookie } from "@/lib/cookieUtils";
 import { useRouter } from "next/navigation";
 import { getCurrentUser } from "@/services/user.services";
+import { refreshAccessToken } from "@/services/auth.services";
 
 interface User {
   id: string;
@@ -63,15 +65,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const decodeAndSetUser = (token: string) => {
     try {
       if (!token || token === "undefined") {
-        setIsLoading(false);
+        setUser(null);
         return;
       }
       const decoded: User = jwtDecode(token);
       
       const currentTime = Date.now() / 1000;
       if (decoded.exp && decoded.exp < currentTime) {
-        console.warn("Token expired. Clearing session.");
-        logout();
+        setUser(null);
         return;
       }
 
@@ -99,40 +100,56 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         ...merged,
         name: buildDisplayName(merged),
       });
-      setIsLoading(false);
-    } catch (error) {
-      console.error("Auth decoding error:", error);
-      setIsLoading(false);
+    } catch {
+      setUser(null);
+    }
+  };
+
+  const clearInvalidSession = () => {
+    setUser(null);
+    removeCookie("accessToken");
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem(PROFILE_CACHE_KEY);
     }
   };
 
   const refreshProfile = async () => {
     try {
-      const res = await getCurrentUser();
+      let res;
+      try {
+        res = await getCurrentUser();
+      } catch (error) {
+        if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+          throw error;
+        }
+
+        const refreshed = await refreshAccessToken();
+        const accessToken = refreshed.data?.accessToken;
+        if (!accessToken) {
+          throw new Error("Refresh endpoint did not return an access token");
+        }
+        localStorage.setItem("accessToken", accessToken);
+        decodeAndSetUser(accessToken);
+        res = await getCurrentUser();
+      }
+
       const u = res.data;
       if (!u) return;
-      setUser((prev) =>
-        prev
-          ? {
-              ...prev,
-              id: u.id,
-              email: u.email,
-              role: u.role,
-              username: u.username ?? prev.username,
-              firstName: u.firstName ?? prev.firstName,
-              lastName: u.lastName ?? prev.lastName,
-              name: buildDisplayName({
-                firstName: u.firstName ?? prev.firstName,
-                lastName: u.lastName ?? prev.lastName,
-                username: u.username ?? prev.username,
-                name: prev.name,
-                email: u.email ?? prev.email,
-              }),
-              avatar: u.avatar ?? prev.avatar,
-              profileImage: u.profileImage ?? prev.profileImage,
-            }
-          : prev
-      );
+      setUser((prev) => {
+        const profile: User = {
+          id: u.id,
+          email: u.email,
+          role: u.role,
+          username: u.username ?? prev?.username,
+          firstName: u.firstName ?? prev?.firstName,
+          lastName: u.lastName ?? prev?.lastName,
+          name: prev?.name,
+          avatar: u.avatar ?? prev?.avatar,
+          profileImage: u.profileImage ?? prev?.profileImage,
+        };
+        return { ...profile, name: buildDisplayName(profile) };
+      });
       if (typeof window !== "undefined") {
         const payload: CachedProfile = {
           id: u.id,
@@ -149,26 +166,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         };
         localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(payload));
       }
-    } catch {
-      // Silent fail: auth token is still source of truth for login state.
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        clearInvalidSession();
+        return;
+      }
+      console.error("Failed to refresh the authenticated profile:", error);
     }
   };
 
   useEffect(() => {
-    const hydrate = () => {
+    const hydrate = async (initialLoad = false) => {
       const token = getCookie("accessToken") || localStorage.getItem("accessToken");
       if (token && token !== "undefined") {
         decodeAndSetUser(token);
-        void refreshProfile();
+        await refreshProfile();
       } else {
+        setUser(null);
+      }
+      if (initialLoad) {
         setIsLoading(false);
       }
     };
 
-    hydrate();
+    void hydrate(true);
     
-    window.addEventListener("focus", hydrate);
-    return () => window.removeEventListener("focus", hydrate);
+    const handleFocus = () => {
+      void hydrate();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, []);
 
   const login = (token: string) => {

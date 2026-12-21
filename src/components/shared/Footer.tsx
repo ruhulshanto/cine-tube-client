@@ -60,7 +60,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden">
+    <footer data-theme-cinematic className="relative overflow-hidden">
       {/* ══════════════════════════════════════════════════
           FULL-BLEED BACKGROUND IMAGE
       ══════════════════════════════════════════════════ */}
@@ -74,7 +74,7 @@ export function Footer() {
           priority={false}
         />
         {/* primary dark overlay — keeps everything readable */}
-        <div className="absolute inset-0 bg-[#060606]/90" />
+        <div className="absolute inset-0 bg-[#060606]/87" />
         {/* top edge — seamless blend from page */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#060606] to-transparent" />
         {/* bottom edge */}

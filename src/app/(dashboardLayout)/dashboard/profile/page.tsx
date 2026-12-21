@@ -26,7 +26,7 @@ export default function DashboardProfilePage() {
       const res = await getMyProfileStats();
       return res.data;
     },
-    enabled: !!user?.id,
+    enabled: !!user?.id && !isLoading,
     staleTime: 20_000,
   });
 

@@ -10,6 +10,10 @@ export const registerUser = async (data: any) => {
   return httpClient.post<AuthResponse>("auth/register", data);
 };
 
+export const refreshAccessToken = async () => {
+  return httpClient.post<{ accessToken: string }>("auth/refresh-token", {});
+};
+
 export const forgotPassword = async (data: { email: string }) => {
   return httpClient.post<{ message?: string }>("auth/forgot-password", data);
 };

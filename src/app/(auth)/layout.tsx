@@ -6,7 +6,7 @@ const AUTH_BG_URL = "https://res.cloudinary.com/dtph8gqgi/image/upload/v17787058
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen w-full relative flex flex-col bg-[#0b0b0b] font-sans selection:bg-primary/30 selection:text-white">
+    <div data-theme-cinematic className="min-h-screen w-full relative flex flex-col bg-[#0b0b0b] font-sans selection:bg-primary/30 selection:text-white">
       {/* ══════════════════════════════════════════════════
           CINEMATIC BACKGROUND SYSTEM (Fixed to Viewport)
       ══════════════════════════════════════════════════ */}

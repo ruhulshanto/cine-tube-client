@@ -28,17 +28,17 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     const backendUrl =
-      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001";
     return [
       // Auth endpoints
       {
         source: "/api/auth/:path*",
-        destination: `${backendUrl}/api/auth/:path*`,
+        destination: `${backendUrl}/api/v1/auth/:path*`,
       },
       // All other API endpoints
       {
         source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*`,
+        destination: `${backendUrl}/api/v1/:path*`,
       },
       // Bookings endpoints (for backward compatibility)
       {

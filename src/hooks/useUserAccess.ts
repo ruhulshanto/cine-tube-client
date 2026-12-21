@@ -5,12 +5,12 @@ import { getMyPaymentHistory } from "@/services/payment.services";
 import { useAuth } from "@/context/AuthContext";
 
 export function useUserAccess() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const { data: response, isLoading } = useQuery({
     queryKey: ["payment-history", "all"],
     queryFn: () => getMyPaymentHistory({ limit: "1000" }),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !authLoading,
     // Using an arbitrary large limit to fetch all access records for the user locally
   });
 

@@ -17,7 +17,7 @@ interface MovieHeroProps {
 }
 
 export function MovieHero({ movie }: MovieHeroProps) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const isAdmin = user?.role === "ADMIN";
 
   // ✅ STREAMING ACCESS CONTROL
@@ -39,7 +39,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
   const { data: watchlistResponse } = useQuery({
     queryKey: ["watchlist"],
     queryFn: () => getWatchlist(),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && !authLoading,
   });
 
   const watchlist = watchlistResponse?.data || [];
@@ -137,7 +137,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
   };
 
   return (
-    <div className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden group">
+    <div data-theme-cinematic className="relative w-full h-[70vh] md:h-[85vh] overflow-hidden group">
       {/* Background Image with Parallax-like scaling */}
       <div className="absolute inset-x-0 top-0 h-[110%] w-full">
         <img

@@ -171,7 +171,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     transition={{ duration: 0.3, delay: idx * 0.02 }}
                   >
                     <Link href={`/movies/${movie.id}`} onClick={handleClose}>
-                      <div className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-lg transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:shadow-2xl">
+                      <div data-theme-cinematic className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-lg transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:shadow-2xl">
                         {movie.posterUrl ? (
                           <img
                             src={movie.posterUrl}

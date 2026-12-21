@@ -3,6 +3,7 @@ import QueryProviders from "@/providers/QueryProvider";
 import { AuthProvider } from "@/context/AuthContext";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -30,14 +31,23 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col selection:bg-[#e50914] selection:text-white">
-        <AuthProvider>
-          <QueryProviders>
-            <PageWrapper>{children}</PageWrapper>
-          </QueryProviders>
-          <Toaster theme="dark" position="bottom-right" richColors />
-        </AuthProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          storageKey="cine-tube-theme"
+          disableTransitionOnChange
+        >
+          <AuthProvider>
+            <QueryProviders>
+              <PageWrapper>{children}</PageWrapper>
+            </QueryProviders>
+            <Toaster position="bottom-right" richColors />
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

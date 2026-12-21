@@ -28,7 +28,7 @@ const FEATURED = {
 
 export function CTASection() {
   return (
-    <section className="pb-40 pt-20">
+    <section data-theme-cinematic className="pb-40 pt-20">
       <div className="container mx-auto px-6 md:px-12 lg:px-20">
         <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.95)]">
 

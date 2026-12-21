@@ -171,7 +171,7 @@ export const LivePlayer = ({
   }, [streamUrl, autoplay, onLoaded]);
 
   return (
-    <div className="relative w-full bg-black rounded-lg overflow-hidden">
+    <div data-theme-cinematic className="relative w-full bg-black rounded-lg overflow-hidden">
       {/* Video Container */}
       <div className="relative pt-[56.25%]">
         <video

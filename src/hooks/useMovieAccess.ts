@@ -14,7 +14,7 @@ import { checkMovieAccess } from "@/services/payment.services";
  * @param pricingType - The movie's pricing type to skip calls for FREE movies
  */
 export function useMovieAccess(movieId: string, pricingType: string) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const isFree = pricingType === "FREE";
 
@@ -22,7 +22,7 @@ export function useMovieAccess(movieId: string, pricingType: string) {
     queryKey: ["movie-access", movieId, user?.id],
     queryFn: () => checkMovieAccess(movieId),
     // Only fetch if: user is logged in AND movie is not free
-    enabled: isAuthenticated && !isFree && !!movieId,
+    enabled: isAuthenticated && !authLoading && !isFree && !!movieId,
     staleTime: 60 * 1000, // Cache for 1 minute
     retry: false,
   });
