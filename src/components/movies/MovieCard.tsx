@@ -4,11 +4,45 @@ import { Movie } from "@/types/movie.types";
 import { Star, Eye, CheckCircle2, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useUserAccess } from "@/hooks/useUserAccess";
 
-export function MovieCard({ movie }: { movie: Movie }) {
+const cardVariants: Variants = {
+  rest: { y: 0, scale: 1 },
+  hover: { y: -8, scale: 1.02 },
+};
+
+const watchlistTitleVariants: Variants = {
+  rest: { y: 0 },
+  hover: {
+    y: -6,
+    transition: { duration: 0.25, ease: "easeOut" },
+  },
+};
+
+const watchlistDetailsVariants: Variants = {
+  rest: {
+    height: 0,
+    opacity: 0,
+    y: 10,
+    transition: { duration: 0.2, ease: "easeIn" },
+  },
+  hover: {
+    height: "auto" as const,
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: "easeOut", delay: 0.02 },
+  },
+};
+
+export function MovieCard({
+  movie,
+  showTitleByDefault = false,
+}: {
+  movie: Movie;
+  showTitleByDefault?: boolean;
+}) {
   const { hasActiveSubscription, purchasedMovieIds, rentedMovieIds, isLoading } = useUserAccess();
 
   const isPaid = movie.pricingType === "PREMIUM" || movie.pricingType === "RENTAL";
@@ -35,7 +69,10 @@ export function MovieCard({ movie }: { movie: Movie }) {
   return (
     <Link href={movie.id ? `/movies/${movie.id}` : "#"}>
       <motion.div 
-        whileHover={{ y: -8, scale: 1.02 }}
+        data-theme-cinematic
+        initial="rest"
+        variants={cardVariants}
+        whileHover="hover"
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         className={cn(
           "group relative aspect-[2/3] rounded-[2.5rem] overflow-hidden glass-morphism transition-all duration-500 shadow-2xl hover:shadow-[0_32px_64px_-16px_rgba(0,0,0,0.6)] border-2",
@@ -80,37 +117,47 @@ export function MovieCard({ movie }: { movie: Movie }) {
         </motion.div>
 
         {/* Bottom Info Content */}
-        <div className="absolute inset-x-0 bottom-0 p-8 flex flex-col gap-3 translate-y-20 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 ease-[0.33,1,0.68,1] z-20">
-          <h3 className="font-black text-2xl leading-none text-white tracking-tighter drop-shadow-2xl text-shadow-glow line-clamp-2">
+        <div className={cn(
+          "absolute inset-x-0 bottom-0 p-8 flex flex-col gap-3 transition-all duration-500 ease-[0.33,1,0.68,1] z-20",
+          showTitleByDefault
+            ? "translate-y-0 opacity-100"
+            : "translate-y-20 group-hover:translate-y-0 opacity-0 group-hover:opacity-100"
+        )}>
+          <motion.h3
+            variants={showTitleByDefault ? watchlistTitleVariants : undefined}
+            className="font-black text-2xl leading-none text-white tracking-tighter drop-shadow-2xl text-shadow-glow line-clamp-2"
+          >
             {movie.title}
-          </h3>
-          
-          <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-            <span>{movie.releaseYear}</span>
-            <span className="w-1 h-1 rounded-full bg-zinc-700" />
-            <div className="flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5" />
-              <span>{movie.views?.toLocaleString() || 0}</span>
-            </div>
-          </div>
+          </motion.h3>
 
-          {/* Action Button - Dynamic based on Pricing */}
-          <div className="mt-4">
-            <Button 
-              variant={hasAccess ? "netflix" : isPaid ? "outline" : "netflix"} 
-              className={cn(
-                "w-full h-14 rounded-2xl text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] shadow-xl transition-all duration-300 gap-2",
-                hasAccess && isPaid
-                  ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-emerald-500/25"
-                  : !hasAccess && isPaid 
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-500 hover:bg-amber-500 hover:text-white" 
-                    : ""
-              )}
-            >
-              {hasAccess && isPaid && <PlayCircle className="w-4 h-4" />}
-              {hasAccess ? "Play Now" : isAvailableForRent ? "Rent Now" : isPaid ? "Unlock Premium" : "Play Free"}
-            </Button>
-          </div>
+          <motion.div
+            variants={showTitleByDefault ? watchlistDetailsVariants : undefined}
+            className={cn(showTitleByDefault && "overflow-hidden")}
+          >
+            <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">
+              <span>{movie.releaseYear}</span>
+              <span className="w-1 h-1 rounded-full bg-zinc-700" />
+              <div className="flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5" />
+                <span>{movie.views?.toLocaleString() || 0}</span>
+              </div>
+            </div>
+
+            {/* Action Button - Dynamic based on Pricing */}
+            <div className="mt-4">
+              <Button 
+                variant="netflix"
+                className={cn(
+                  "w-full h-14 rounded-2xl text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all duration-300 gap-2",
+                  isAvailableForRent && !hasAccess &&
+                    "bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]"
+                )}
+              >
+                {hasAccess && isPaid && <PlayCircle className="w-4 h-4" />}
+                {hasAccess ? "Play Now" : isAvailableForRent ? "Rent Now" : isPaid ? "Unlock Premium" : "Play Free"}
+              </Button>
+            </div>
+          </motion.div>
         </div>
       </motion.div>
     </Link>

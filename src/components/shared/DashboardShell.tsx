@@ -35,16 +35,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar — sticky, full-height for users */}
       <aside className="relative hidden flex-none self-stretch md:block md:w-72">
         <div
-          className={`border-r border-white/[0.07] bg-gradient-to-b from-[#0e0e0e] via-[#070707] to-black px-3 py-6 shadow-[4px_0_24px_rgba(0,0,0,0.45)] ${isUserPage ? "h-full overflow-y-auto" : "sticky top-24 max-h-[calc(100dvh-6rem)] overflow-y-auto"}`}
+          data-dashboard-sidebar
+          className={`border-r border-white/[0.07] bg-gradient-to-b from-[#0e0e0e] via-[#070707] to-black px-3 py-6 shadow-[4px_0_24px_rgba(0,0,0,0.45)] ${isUserPage ? "h-full overflow-y-auto" : "sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto"}`}
         >
           <div className="mb-6 px-3">
-            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-500">
+            <p data-dashboard-label className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-500">
               Studio
             </p>
-            <h2 className="mt-1.5 bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-xl font-black tracking-tight text-transparent">
+            <h2 data-dashboard-title className="mt-1.5 bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-xl font-black tracking-tight text-transparent">
               Dashboard
             </h2>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p data-dashboard-description className="mt-1 text-xs text-zinc-600">
               Manage your Cine-Tube account
             </p>
           </div>
@@ -68,13 +69,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen(false)}
               aria-label="Close menu"
             />
-            <aside className="absolute left-0 top-0 flex h-full w-[min(19rem,90vw)] animate-in slide-in-from-left duration-200 flex-col border-r border-white/10 bg-[#0a0a0a] shadow-2xl">
+            <aside data-dashboard-sidebar className="absolute left-0 top-0 flex h-full w-[min(19rem,90vw)] animate-in slide-in-from-left duration-200 flex-col border-r border-white/10 bg-[#0a0a0a] shadow-2xl">
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-amber-500">
+                  <p data-dashboard-label className="text-[10px] font-black uppercase tracking-widest text-amber-500">
                     Studio
                   </p>
-                  <span className="text-base font-black text-white">
+                  <span data-dashboard-title className="text-base font-black text-white">
                     Dashboard
                   </span>
                 </div>
@@ -100,7 +101,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       <main className="relative min-w-0 min-h-0 flex-1 overflow-y-auto bg-gradient-to-b from-[#0b0b0b] via-black/90 to-zinc-950">
         <div
-          className={`sticky z-40 flex items-center gap-3 border-b border-white/[0.06] bg-[#0b0b0b]/85 px-4 py-3 backdrop-blur-xl md:hidden ${isUserPage ? "top-0" : "top-24"}`}
+          className={`sticky z-40 flex items-center gap-3 border-b border-white/[0.06] bg-[#0b0b0b]/85 px-4 py-3 backdrop-blur-xl md:hidden ${isUserPage ? "top-0" : "top-16"}`}
         >
           <Button
             type="button"

@@ -67,7 +67,7 @@ export default function DashboardWatchlistPage() {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10 animate-in fade-in slide-in-from-bottom-6 duration-500">
           {watchlist.map((item: any) => (
-            <MovieCard key={item._id} movie={item.movie} />
+            <MovieCard key={item._id} movie={item.movie} showTitleByDefault />
           ))}
         </div>
       )}

@@ -412,3 +412,52 @@ html.light [data-sonner-toast] [data-title] {
 html.light [data-sonner-toast] [data-description] {
   color: #475569 !important;
 }
+
+html.light [data-dashboard-sidebar] {
+  background: #ffffff !important;
+  border-color: rgb(0 0 0 / 12%) !important;
+  box-shadow: 4px 0 24px rgb(0 0 0 / 6%) !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-title] {
+  background: none !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-label],
+html.light [data-dashboard-sidebar] [data-dashboard-description] {
+  color: #4b5563 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-section-label] {
+  color: #374151 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link] {
+  color: #000000 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link] svg {
+  color: #111827 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link]:not([data-dashboard-active="true"]):hover {
+  background: #f3f4f6 !important;
+  color: #000000 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link]:not([data-dashboard-active="true"]):hover svg {
+  color: #000000 !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link][data-dashboard-active="true"] {
+  background: linear-gradient(110deg, #f8bec2 0%, #ffffff 100%) !important;
+  color: #000000 !important;
+  box-shadow: inset 0 0 0 1px rgb(229 9 20 / 35%) !important;
+}
+
+html.light [data-dashboard-sidebar] [data-dashboard-link][data-dashboard-active="true"] svg {
+  color: #e50914 !important;
+  filter: none !important;
+}

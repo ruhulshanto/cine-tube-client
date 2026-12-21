@@ -50,6 +50,8 @@ function NavLink({
     <Link
       href={href}
       onClick={onNavigate}
+      data-dashboard-link
+      data-dashboard-active={isActive ? "true" : "false"}
       className={cn(
         "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold tracking-tight transition-all",
         isActive
@@ -92,7 +94,7 @@ export function DashboardSidebarContent({ onNavigate }: { onNavigate?: () => voi
 
       {isAdmin && (
         <div className="mt-6 border-t border-white/10 pt-5">
-          <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500/90">
+          <p data-dashboard-section-label className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500/90">
             Admin
           </p>
           <div className="space-y-0.5">
