@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
@@ -37,10 +37,10 @@ function typeLabel(t: AdminPaymentRow["type"]) {
 
 function statusBadge(status: PaymentStatus) {
   const map: Record<PaymentStatus, string> = {
-    COMPLETED: "bg-emerald-500/15 text-emerald-400 ring-emerald-500/25",
-    PENDING: "bg-amber-500/15 text-amber-400 ring-amber-500/25",
-    FAILED: "bg-rose-500/15 text-rose-400 ring-rose-500/25",
-    REFUNDED: "bg-zinc-500/15 text-zinc-400 ring-zinc-500/25",
+    COMPLETED: "bg-emerald-500/10 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300",
+    PENDING: "bg-amber-500/10 text-amber-700 ring-amber-500/25 dark:text-amber-300",
+    FAILED: "bg-rose-500/10 text-rose-700 ring-rose-500/25 dark:text-rose-300",
+    REFUNDED: "bg-muted text-muted-foreground ring-border",
   };
   return map[status] ?? map.PENDING;
 }
@@ -79,14 +79,6 @@ export default function AdminPaymentsPage() {
 
   const totalPages = meta?.totalPages ?? 0;
 
-  const filterLabel = useMemo(() => {
-    if (!statusFilter) return "All statuses";
-    if (statusFilter === "COMPLETED") return "Completed";
-    if (statusFilter === "PENDING") return "Pending";
-    if (statusFilter === "FAILED") return "Failed";
-    return statusFilter;
-  }, [statusFilter]);
-
   if (authLoading) {
     return <PageSkeleton variant="dashboard" className="min-h-[40vh]" />;
   }
@@ -94,121 +86,124 @@ export default function AdminPaymentsPage() {
   if (user?.role !== "ADMIN") return null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-amber-500">Admin · Revenue</p>
-          <h1 className="text-3xl font-black tracking-tighter text-white md:text-5xl">
-            Payment <span className="text-primary italic">Dashboard</span>
+    <div className="mx-auto w-full max-w-7xl space-y-6 font-sans animate-in fade-in duration-500 sm:space-y-8">
+      <div className="flex flex-col gap-5 border-b border-border pb-6 dark:border-rose-500/30 sm:pb-8 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">Admin · Revenue</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-5xl">
+            Payment Dashboard
           </h1>
-          <p className="mt-2 max-w-xl text-zinc-400">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Stripe checkout transactions: buy, rent, and subscriptions. Filter by status; totals reflect your database.
           </p>
         </div>
         <Button
+          type="button"
           variant="outline"
-          className="rounded-2xl border-white/10"
+          className="w-full rounded-xl border-border bg-card font-sans text-foreground shadow-sm hover:bg-muted hover:text-foreground dark:border-rose-500/30 sm:w-auto"
           onClick={() => refetch()}
           disabled={isFetching}
         >
-          <RefreshCcw className={cn("mr-2 h-4 w-4", isFetching && "opacity-50")} />
-          Refresh
+          <RefreshCcw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
+          {isFetching ? "Refreshing…" : "Refresh"}
         </Button>
       </div>
 
       {/* Revenue summary */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-transparent">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-emerald-200/90">
+        <Card className="dashboard-themed-card rounded-2xl border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.08] to-card">
+          <CardHeader className="px-5 pb-2 sm:px-6">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
               <TrendingUp className="h-4 w-4" />
               Total revenue (completed)
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-5 sm:px-6">
             {isLoading ? (
-              <Skeleton className="h-10 w-32 bg-white/10" />
+              <Skeleton className="h-10 w-32 bg-muted" />
             ) : (
-              <p className="text-3xl font-black tabular-nums text-white">
+              <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground sm:text-3xl">
                 ${(summary?.revenueCompleted ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
             )}
-            <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Sum of COMPLETED payments</p>
+            <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Sum of completed payments</p>
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/60">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-300">
+        <Card className="dashboard-themed-card rounded-2xl">
+          <CardHeader className="px-5 pb-2 sm:px-6">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Wallet className="h-4 w-4 text-emerald-400" />
               Completed
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-5 sm:px-6">
             {isLoading ? (
-              <Skeleton className="h-10 w-16 bg-white/10" />
+              <Skeleton className="h-10 w-16 bg-muted" />
             ) : (
-              <p className="text-3xl font-black tabular-nums text-white">{summary?.countCompleted ?? 0}</p>
+              <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">{summary?.countCompleted ?? 0}</p>
             )}
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/60">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold text-amber-200/80">Pending</CardTitle>
+        <Card className="dashboard-themed-card rounded-2xl">
+          <CardHeader className="px-5 pb-2 sm:px-6">
+            <CardTitle className="text-sm font-semibold text-amber-700 dark:text-amber-300">Pending</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-5 sm:px-6">
             {isLoading ? (
-              <Skeleton className="h-10 w-16 bg-white/10" />
+              <Skeleton className="h-10 w-16 bg-muted" />
             ) : (
-              <p className="text-3xl font-black tabular-nums text-white">{summary?.countPending ?? 0}</p>
+              <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">{summary?.countPending ?? 0}</p>
             )}
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/60">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold text-rose-200/80">Failed</CardTitle>
+        <Card className="dashboard-themed-card rounded-2xl">
+          <CardHeader className="px-5 pb-2 sm:px-6">
+            <CardTitle className="text-sm font-semibold text-rose-700 dark:text-rose-300">Failed</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-5 sm:px-6">
             {isLoading ? (
-              <Skeleton className="h-10 w-16 bg-white/10" />
+              <Skeleton className="h-10 w-16 bg-muted" />
             ) : (
-              <p className="text-3xl font-black tabular-nums text-white">{summary?.countFailed ?? 0}</p>
+              <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">{summary?.countFailed ?? 0}</p>
             )}
           </CardContent>
         </Card>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <CircleDollarSign className="h-5 w-5 text-zinc-500" />
-          <span className="text-sm font-semibold text-zinc-400">Status</span>
+      <div className="dashboard-themed-card flex flex-col gap-4 rounded-2xl p-4 dark:border-rose-500/30 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <div className="flex items-center gap-2 text-foreground">
+            <CircleDollarSign className="h-5 w-5 text-primary" />
+            <span className="text-sm font-semibold">Filter transactions</span>
+          </div>
+          <label className="sr-only" htmlFor="payment-status-filter">Filter by payment status</label>
           <select
+            id="payment-status-filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "" | PaymentStatus)}
-            className={adminSelectClass}
-            aria-label="Filter by payment status"
+            className={cn(adminSelectClass, "w-full sm:w-48 dark:border-rose-500/35 dark:focus:border-rose-400")}
           >
-            <option value="">All</option>
+            <option value="">All statuses</option>
             <option value="COMPLETED">Completed</option>
             <option value="PENDING">Pending</option>
             <option value="FAILED">Failed</option>
           </select>
-          <span className="text-xs text-zinc-600">{filterLabel}</span>
         </div>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-muted-foreground">
           Showing {rows.length} row{rows.length === 1 ? "" : "s"} · Page {page}
           {totalPages > 0 ? ` of ${totalPages}` : ""}
         </p>
       </div>
 
       {/* Table */}
-      <Card className="overflow-hidden border-white/10 bg-zinc-950/40">
+      <Card className="dashboard-themed-card overflow-hidden rounded-3xl py-0">
         {isError && (
           <div className="p-6">
-            <Alert className="rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-100">
+            <Alert className="rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-900 dark:text-rose-100">
               <TriangleAlert className="h-4 w-4" />
               <AlertTitle>Couldn’t load payments</AlertTitle>
               <AlertDescription>
@@ -220,7 +215,7 @@ export default function AdminPaymentsPage() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-9 rounded-xl border-white/15 bg-black/20 text-white hover:bg-white/10"
+                  className="h-9 rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-rose-500/30"
                   onClick={() => refetch()}
                   disabled={isFetching}
                 >
@@ -232,7 +227,7 @@ export default function AdminPaymentsPage() {
         )}
 
         {!isLoading && !isError && rows.length === 0 && (
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <EmptyState
               icon={CircleDollarSign}
               title="No transactions yet"
@@ -240,106 +235,132 @@ export default function AdminPaymentsPage() {
             />
           </div>
         )}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-white/10 bg-black/40 text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Movie / plan</th>
-                <th className="px-4 py-3">Amount</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                Array.from({ length: 6 }).map((_, i) => (
-                  <tr key={i} className="border-b border-white/5">
-                    <td colSpan={6} className="px-4 py-4">
-                      <Skeleton className="h-8 w-full bg-white/5" />
-                    </td>
-                  </tr>
-                ))
-              ) : isError ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-rose-400">
-                    Failed to load payments. Is the API running?
-                  </td>
-                </tr>
-              ) : rows.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-16 text-center text-zinc-500">
-                    No transactions match this filter.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((p) => {
-                  const movieOrPlan = p.movie
-                    ? p.movie.title
-                    : p.subscription
-                      ? `${p.subscription.plan} pass`
-                      : "—";
-                  return (
-                    <tr key={p.id} className="border-b border-white/5 transition-colors hover:bg-white/[0.03]">
-                      <td className="px-4 py-3">
-                        <div className="font-semibold text-white">{formatUser(p.user)}</div>
-                        <div className="text-[11px] text-zinc-500">{p.user.email}</div>
-                      </td>
-                      <td className="max-w-[220px] truncate px-4 py-3 text-zinc-300" title={movieOrPlan}>
+        {isLoading && (
+          <div className="space-y-3 p-4 sm:p-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-16 w-full rounded-xl bg-muted/70 dark:bg-white/[0.04]" />
+            ))}
+          </div>
+        )}
+        {!isLoading && !isError && rows.length > 0 && (
+          <>
+            <div className="grid gap-3 p-4 lg:hidden">
+              {rows.map((p) => {
+                const movieOrPlan = p.movie
+                  ? p.movie.title
+                  : p.subscription
+                    ? `${p.subscription.plan} pass`
+                    : "—";
+                return (
+                  <article
+                    key={p.id}
+                    className="rounded-2xl border border-border bg-background/70 p-4 shadow-sm dark:border-rose-500/20 dark:bg-white/[0.02]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-foreground">{formatUser(p.user)}</p>
+                        <p className="truncate text-xs text-muted-foreground">{p.user.email}</p>
+                      </div>
+                      <span className="shrink-0 text-right font-semibold tabular-nums text-foreground">
+                        ${p.amount.toFixed(2)}{" "}
+                        <span className="text-[10px] font-medium uppercase text-muted-foreground">{p.currency}</span>
+                      </span>
+                    </div>
+                    <div className="mt-4 border-t border-border pt-3 dark:border-rose-500/15">
+                      <p className="truncate text-sm font-medium text-foreground" title={movieOrPlan}>
                         {movieOrPlan}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-white">
-                        ${p.amount.toFixed(2)} <span className="text-xs text-zinc-500">{p.currency}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="rounded-md bg-white/5 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-zinc-300">
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]">
                           {typeLabel(p.type)}
                         </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={cn(
-                            "inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ring-1",
-                            statusBadge(p.status)
-                          )}
-                        >
+                        <span className={cn("inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ring-1", statusBadge(p.status))}>
                           {p.status}
                         </span>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-zinc-400">
-                        {new Date(p.createdAt).toLocaleString()}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                      </div>
+                      <p className="mt-3 text-xs text-muted-foreground">{new Date(p.createdAt).toLocaleString()}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full table-fixed text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground dark:border-rose-500/20 dark:bg-white/[0.035]">
+                    <th className="w-[22%] px-4 py-4">User</th>
+                    <th className="w-[22%] px-4 py-4">Movie / plan</th>
+                    <th className="w-[16%] px-4 py-4">Amount</th>
+                    <th className="w-[12%] px-4 py-4">Type</th>
+                    <th className="w-[13%] px-4 py-4">Status</th>
+                    <th className="w-[15%] px-4 py-4">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/80 dark:divide-rose-500/10">
+                  {rows.map((p) => {
+                    const movieOrPlan = p.movie
+                      ? p.movie.title
+                      : p.subscription
+                        ? `${p.subscription.plan} pass`
+                        : "—";
+                    return (
+                      <tr key={p.id} className="transition-colors hover:bg-primary/[0.025] dark:hover:bg-rose-500/[0.035]">
+                        <td className="px-4 py-3.5">
+                          <p className="truncate font-semibold text-foreground">{formatUser(p.user)}</p>
+                          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{p.user.email}</p>
+                        </td>
+                        <td className="truncate px-4 py-3.5 font-medium text-foreground" title={movieOrPlan}>
+                          {movieOrPlan}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold tabular-nums text-foreground">
+                          ${p.amount.toFixed(2)}{" "}
+                          <span className="text-[10px] font-medium uppercase text-muted-foreground">{p.currency}</span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]">
+                            {typeLabel(p.type)}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className={cn("inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ring-1", statusBadge(p.status))}>
+                            {p.status}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-muted-foreground">
+                          {new Date(p.createdAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Card>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 pb-8">
+        <div className="flex items-center justify-center gap-3 pb-8">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl border-white/10"
+            className="rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-rose-500/30"
             disabled={page <= 1 || isFetching}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             <ChevronLeft className="mr-1 h-4 w-4" />
             Previous
           </Button>
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm font-medium text-muted-foreground">
             {page} / {totalPages}
           </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl border-white/10"
+            className="rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-rose-500/30"
             disabled={page >= totalPages || isFetching}
             onClick={() => setPage((p) => p + 1)}
           >

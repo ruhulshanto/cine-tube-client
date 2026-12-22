@@ -1,22 +1,79 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyPaymentHistory } from "@/services/payment.services";
-import { CreditCard, Film, Clock, CheckCircle2, AlertCircle, CalendarDays, RefreshCcw, ArrowRight } from "lucide-react";
+import { CreditCard, Film, Clock, AlertCircle, CalendarDays, RefreshCcw, ArrowRight, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import Link from "next/link";
+import type { UserPaymentHistoryRow } from "@/types/payment.types";
+import { useUserAccess } from "@/hooks/useUserAccess";
 
 export default function PurchaseHistoryPage() {
-  const { data, isLoading, isError, refetch } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isLoading, isError, isFetching } = useQuery({
     queryKey: ["payment-history"],
     queryFn: () => getMyPaymentHistory(),
   });
+  const { hasActiveSubscription, purchasedMovieIds, rentedMovieIds } = useUserAccess();
+  const handleRefresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["payment-history"] });
+  };
 
-  const payments = data?.data || [];
+  const payments: UserPaymentHistoryRow[] = data?.data || [];
+  const paymentRows = payments.map((payment) => {
+    const isMovie = !!payment.movie;
+    const isSubscription = !!payment.subscription;
+    const title = payment.movie?.title
+      || (payment.subscription
+        ? `${payment.subscription.plan} PASS`
+        : payment.description || "Generic Payment");
+    const typeLabel = isSubscription
+      ? "UNLIMITED PASS"
+      : payment.type === "RENTAL" || payment.description?.includes("Rent")
+        ? "RENTAL"
+        : "PURCHASE";
+    const expiresAt = payment.type === "RENTAL"
+      ? payment.expiresAt
+      : payment.type === "SUBSCRIPTION"
+        ? payment.subscription?.endDate
+        : null;
+
+    return {
+      payment,
+      isMovie,
+      isSubscription,
+      title,
+      typeLabel,
+      isSuccess: payment.status === "COMPLETED",
+      canPlay: !!payment.movie
+        && payment.status === "COMPLETED"
+        && (
+          hasActiveSubscription
+          || purchasedMovieIds.has(payment.movie.id)
+          || rentedMovieIds.has(payment.movie.id)
+        ),
+      accessDate: new Date(payment.createdAt).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }),
+      expiryDate: expiresAt
+        ? new Date(expiresAt).toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          })
+        : payment.type === "PURCHASE"
+          ? "No expiry"
+          : "—",
+      isExpired: expiresAt ? new Date(expiresAt) <= new Date() : false,
+    };
+  });
 
   return (
-    <div className="max-w-6xl mx-auto w-full space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+    <div className="w-full space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
       <div className="flex flex-col md:flex-row items-baseline justify-between gap-6 border-b border-white/10 pb-8">
         <div>
           <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter drop-shadow-2xl">
@@ -27,13 +84,16 @@ export default function PurchaseHistoryPage() {
           </p>
         </div>
         <Button 
+          type="button"
           variant="outline" 
           size="lg" 
-          onClick={() => refetch()} 
+          onClick={handleRefresh}
+          disabled={isFetching}
+          aria-busy={isFetching}
           className="rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 gap-2 text-zinc-300 shadow-xl transition-all active:scale-95"
         >
-          <RefreshCcw className="w-4 h-4" />
-          Refresh
+          <RefreshCcw className={cn("w-4 h-4", isFetching && "animate-spin")} />
+          {isFetching ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
 
@@ -56,7 +116,7 @@ export default function PurchaseHistoryPage() {
             <h3 className="text-2xl font-black text-white italic">Protocol Error</h3>
             <p className="text-zinc-400 max-w-sm">There was an issue fetching your transaction logs from the archives.</p>
           </div>
-          <Button onClick={() => refetch()} size="lg" className="bg-rose-500 hover:bg-rose-600 rounded-2xl px-10">Try Again</Button>
+          <Button onClick={handleRefresh} size="lg" className="bg-rose-500 hover:bg-rose-600 rounded-2xl px-10">Try Again</Button>
         </div>
       )}
 
@@ -85,122 +145,217 @@ export default function PurchaseHistoryPage() {
 
       {/* Main Transaction List */}
       {!isLoading && payments.length > 0 && (
-        <div className="bg-zinc-950/40 border border-white/10 rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-12px_rgba(0,0,0,0.8)] backdrop-blur-3xl">
-          <div className="overflow-x-auto w-full no-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[800px]">
+        <div className="relative overflow-hidden rounded-[2.5rem] border border-border bg-zinc-950/40 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.8)] backdrop-blur-3xl dark:border-primary/40 dark:shadow-[0_0_32px_rgba(229,9,20,0.16),0_32px_64px_-12px_rgba(0,0,0,0.8)]">
+          <div className="divide-y divide-border dark:divide-primary/10 2xl:hidden">
+            {paymentRows.map(({ payment, isMovie, isSubscription, title, typeLabel, isSuccess, canPlay, accessDate, expiryDate, isExpired }) => (
+              <article key={payment.id} className="p-4 transition-colors hover:bg-primary/[0.035] sm:p-6">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                  <div className={cn(
+                    "relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border dark:border-white/10",
+                    !payment.movie?.posterUrl && "bg-zinc-900"
+                  )}>
+                    {payment.movie?.posterUrl ? (
+                      <Image src={payment.movie.posterUrl} alt="" fill sizes="48px" unoptimized className="object-cover" />
+                    ) : isMovie ? (
+                      <Film className="h-6 w-6 text-zinc-500" />
+                    ) : isSubscription ? (
+                      <CreditCard className="h-6 w-6 text-amber-500 opacity-70" />
+                    ) : (
+                      <Film className="h-6 w-6 text-zinc-500" />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 font-heading text-base font-bold leading-tight text-white sm:text-lg">
+                      {title}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-white/5 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+                        ID: {payment.id.split("-")[0]}
+                      </span>
+                      <span className={cn(
+                        "rounded border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase",
+                        isMovie
+                          ? "border-sky-500/20 bg-sky-500/5 text-sky-500"
+                          : "border-amber-500/30 bg-amber-500/5 text-amber-500"
+                      )}>
+                        {isMovie ? "Digital media" : "Subscription"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={cn(
+                      "rounded-xl border px-3 py-1.5 text-[10px] font-semibold tracking-wide uppercase",
+                      typeLabel === "PURCHASE"
+                        ? "border-[#e50914]/20 bg-[#e50914]/10 text-[#e50914]"
+                        : typeLabel === "RENTAL"
+                          ? "border-sky-500/20 bg-sky-500/10 text-sky-500"
+                          : "border-amber-400/20 bg-amber-400/10 text-amber-500"
+                    )}>
+                      {typeLabel}
+                    </span>
+
+                    <div className={cn(
+                      "inline-flex items-center gap-2 rounded-xl border px-3 py-1.5",
+                      isSuccess
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+                        : "border-amber-500/20 bg-amber-500/10 text-amber-500"
+                    )}>
+                      <span className={cn(
+                        "h-2 w-2 rounded-full",
+                        isSuccess ? "bg-emerald-500" : "bg-amber-500"
+                      )} />
+                      <span className="text-[10px] font-semibold uppercase tracking-wide">
+                        {payment.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {canPlay && payment.movie && (
+                    <Button asChild size="sm" variant="netflix" className="h-9 gap-2 rounded-xl px-4">
+                      <Link href={`/movies/${payment.movie.id}?play=1`}>
+                        <Play className="h-4 w-4" />
+                        Play
+                      </Link>
+                    </Button>
+                  )}
+                  {isMovie && payment.type === "RENTAL" && isExpired && !canPlay && (
+                    <span className="text-xs font-semibold text-rose-400">Expired</span>
+                  )}
+                </div>
+
+                <dl className="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-white/[0.03] p-3 sm:grid-cols-3 sm:p-4">
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Amount</dt>
+                    <dd className="mt-1 font-heading text-sm font-bold text-white">
+                      ${payment.amount?.toFixed(2) || "0.00"} <span className="font-sans text-[10px] font-medium text-zinc-400">{payment.currency || "USD"}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Access date</dt>
+                    <dd className="mt-1 flex items-center gap-1.5 text-xs font-medium text-zinc-300">
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                      {accessDate}
+                    </dd>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Expiry date</dt>
+                    <dd className={cn(
+                      "mt-1 flex items-center gap-1.5 text-xs font-medium",
+                      isExpired ? "text-rose-400" : "text-zinc-300"
+                    )}>
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                      {expiryDate}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden 2xl:block">
+            <table className="w-full table-fixed border-collapse text-left font-sans">
+              <colgroup>
+                <col className="w-[28%]" />
+                <col className="w-[12%]" />
+                <col className="w-[9%]" />
+                <col className="w-[12%]" />
+                <col className="w-[12%]" />
+                <col className="w-[14%]" />
+                <col className="w-[13%]" />
+              </colgroup>
               <thead>
-                <tr className="bg-white/[0.03] border-b border-white/5 text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-black">
-                  <th className="px-8 py-6 whitespace-nowrap">Cinematic Item</th>
-                  <th className="px-8 py-6 whitespace-nowrap">Tier / Type</th>
-                  <th className="px-8 py-6 whitespace-nowrap">Amount</th>
-                  <th className="px-8 py-6 whitespace-nowrap">Access Date</th>
-                  <th className="px-8 py-6 whitespace-nowrap">Transmission Status</th>
+                <tr className="border-b border-border bg-white/[0.03] text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:border-primary/20">
+                  <th className="px-4 py-5">Cinematic Item</th>
+                  <th className="px-4 py-5">Tier / Type</th>
+                  <th className="px-4 py-5">Amount</th>
+                  <th className="px-4 py-5">Access Date</th>
+                  <th className="px-4 py-5">Expiry Date</th>
+                  <th className="px-4 py-5">Status</th>
+                  <th className="px-4 py-5">Play</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.03]">
-                {payments.map((payment: any) => {
-                  // ✅ Refined Data Mapping Logic
-                  const isMovie = !!payment.movie;
-                  const isSubscription = !!payment.subscription;
-                  
-                  const title = isMovie 
-                    ? payment.movie.title 
-                    : isSubscription 
-                      ? `${payment.subscription.plan} PASS` 
-                      : payment.description || "Generic Payment";
-
-                  // Extract Rent vs Buy from description if it's a movie
-                  const typeLabel = isSubscription 
-                    ? "UNLIMITED PASS" 
-                    : payment.description?.includes("Rent") 
-                      ? "RENTAL" 
-                      : "PURCHASE";
-
-                  const isSuccess = payment.status === "COMPLETED";
-
-                  return (
-                    <tr key={payment.id} className="hover:bg-white/[0.02] transition-all group duration-300">
-                      
+              <tbody className="divide-y divide-border dark:divide-primary/10">
+                {paymentRows.map(({ payment, isMovie, isSubscription, title, typeLabel, isSuccess, canPlay, accessDate, expiryDate, isExpired }) => (
+                    <tr key={payment.id} className="group transition-colors duration-200 hover:bg-primary/[0.035]">
                       {/* Item Details with Thumbnail */}
-                      <td className="px-8 py-6">
-                        <div className="flex items-center gap-5">
-                          {/* Thumbnail / Icon */}
+                      <td className="px-4 py-5">
+                        <div className="flex min-w-0 items-center gap-3">
                           <div className={cn(
-                            "w-12 h-16 md:w-16 md:h-20 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-lg group-hover:scale-105 transition-all duration-500",
+                            "relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border dark:border-white/10",
                             !payment.movie?.posterUrl && "bg-zinc-900 flex items-center justify-center"
                           )}>
                             {payment.movie?.posterUrl ? (
-                              <img src={payment.movie.posterUrl} alt="Poster" className="w-full h-full object-cover" />
+                              <Image src={payment.movie.posterUrl} alt="" fill sizes="48px" unoptimized className="object-cover" />
                             ) : isSubscription ? (
-                              <CreditCard className="w-6 h-6 text-amber-500 opacity-60" />
+                              <CreditCard className="h-6 w-6 text-amber-500 opacity-60" />
                             ) : (
-                              <Film className="w-6 h-6 text-zinc-700" />
+                              <Film className="h-6 w-6 text-zinc-500" />
                             )}
                           </div>
-                          
-                          <div className="space-y-1">
-                            <p className="font-black text-white text-base md:text-xl group-hover:text-primary transition-colors leading-tight italic tracking-tight">{title}</p>
-                            <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-mono text-zinc-600 bg-white/5 px-2 py-0.5 rounded uppercase">ID: {payment.id.split("-")[0]}</span>
-                                <span className={cn(
-                                    "text-[9px] font-black tracking-widest px-1.5 py-0.5 rounded border uppercase",
-                                    isMovie ? "border-sky-500/20 text-sky-500 bg-sky-500/5" : "border-amber-500/30 text-amber-500 bg-amber-500/5"
-                                )}>
-                                    {isMovie ? "DIGITAL MEDIA" : "SUBSCRIPTION"}
-                                </span>
+
+                          <div className="min-w-0 space-y-1">
+                            <p className="line-clamp-2 font-heading text-sm font-bold leading-tight tracking-tight text-white transition-colors group-hover:text-primary">{title}</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-zinc-400">ID: {payment.id.split("-")[0]}</span>
+                              <span className={cn(
+                                "rounded border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase",
+                                isMovie ? "border-sky-500/20 bg-sky-500/5 text-sky-500" : "border-amber-500/30 bg-amber-500/5 text-amber-500"
+                              )}>
+                                {isMovie ? "Digital media" : "Subscription"}
+                              </span>
                             </div>
                           </div>
                         </div>
                       </td>
 
-                      {/* Type Logic */}
-                      <td className="px-8 py-6">
+                      <td className="px-4 py-5">
                         <span className={cn(
-                          "px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.15em] border shadow-sm",
-                          typeLabel === "PURCHASE" ? "bg-[#e50914]/10 text-[#e50914] border-[#e50914]/20" :
-                          typeLabel === "RENTAL" ? "bg-sky-500/10 text-sky-500 border-sky-500/20" :
-                          "bg-amber-400/10 text-amber-500 border-amber-400/20"
+                          "inline-flex max-w-full rounded-xl border px-2.5 py-1.5 text-[9px] font-semibold tracking-wide uppercase",
+                          typeLabel === "PURCHASE"
+                            ? "border-[#e50914]/20 bg-[#e50914]/10 text-[#e50914]"
+                            : typeLabel === "RENTAL"
+                              ? "border-sky-500/20 bg-sky-500/10 text-sky-500"
+                              : "border-amber-400/20 bg-amber-400/10 text-amber-500"
                         )}>
                           {typeLabel}
                         </span>
                       </td>
 
-                      {/* Financials */}
-                      <td className="px-8 py-6">
+                      <td className="px-4 py-5">
                         <div className="flex flex-col">
-                            <span className="font-black text-white text-lg tracking-tight italic">${payment.amount?.toFixed(2) || "0.00"}</span>
-                            <span className="text-[10px] text-zinc-500 font-bold uppercase">{payment.currency || "USD"}</span>
+                          <span className="font-heading text-sm font-bold tracking-tight text-white">${payment.amount?.toFixed(2) || "0.00"}</span>
+                          <span className="text-[9px] font-medium uppercase text-zinc-400">{payment.currency || "USD"}</span>
                         </div>
                       </td>
 
-                      {/* Date of Transmission */}
-                      <td className="px-8 py-6 whitespace-nowrap">
-                        <div className="flex items-center gap-3 text-sm font-bold text-zinc-400">
-                          <div className="p-2 bg-white/5 rounded-lg">
-                             <CalendarDays className="w-4 h-4 text-zinc-500" />
-                          </div>
-                          <span className="tracking-tight">
-                            {new Date(payment.createdAt).toLocaleDateString(undefined, {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric'
-                            })}
-                          </span>
+                      <td className="px-4 py-5">
+                        <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                          <CalendarDays className="h-4 w-4 shrink-0 text-zinc-400" />
+                          <span>{accessDate}</span>
                         </div>
                       </td>
 
-                      {/* Status Protocol */}
-                      <td className="px-8 py-6">
+                      <td className="px-4 py-5">
+                        <div className="flex items-center gap-2 text-xs font-medium">
+                          <Clock className="h-4 w-4 shrink-0 text-zinc-400" />
+                          <span className={isExpired ? "text-rose-400" : "text-zinc-300"}>{expiryDate}</span>
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-5">
                         <div className={cn(
-                            "inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl border backdrop-blur-3xl shadow-sm",
-                            isSuccess ? "bg-emerald-500/10 border-emerald-500/20" : "bg-amber-500/10 border-amber-500/20"
+                          "inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5",
+                          isSuccess
+                            ? "border-emerald-500/20 bg-emerald-500/10"
+                            : "border-amber-500/20 bg-amber-500/10"
                         )}>
-                          <div className={cn(
-                              "w-2 h-2 rounded-full shadow-lg transition-all",
-                              isSuccess ? "bg-emerald-500 shadow-emerald-500/40 animate-pulse" : "bg-amber-500 shadow-amber-500/40 animate-bounce"
-                          )} />
+                          <span className={cn("h-2 w-2 shrink-0 rounded-full", isSuccess ? "bg-emerald-500" : "bg-amber-500")} />
                           <span className={cn(
-                            "text-xs font-black uppercase tracking-widest italic",
+                            "text-[9px] font-semibold uppercase tracking-wide",
                             isSuccess ? "text-emerald-500" : "text-amber-500"
                           )}>
                             {payment.status}
@@ -208,12 +363,38 @@ export default function PurchaseHistoryPage() {
                         </div>
                       </td>
 
+                      <td className="px-4 py-5">
+                        {canPlay && payment.movie ? (
+                          <Button asChild size="sm" variant="netflix" className="h-9 gap-1.5 rounded-xl px-3">
+                            <Link href={`/movies/${payment.movie.id}?play=1`}>
+                              <Play className="h-3.5 w-3.5" />
+                              Play
+                            </Link>
+                          </Button>
+                        ) : isMovie && payment.type === "RENTAL" && isExpired ? (
+                          <span className="text-xs font-semibold text-rose-400">Expired</span>
+                        ) : (
+                          <span className="text-zinc-500">—</span>
+                        )}
+                      </td>
                     </tr>
-                  );
-                })}
+                ))}
               </tbody>
             </table>
           </div>
+
+          {isFetching && !isLoading && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-[2px] dark:bg-black/55"
+            >
+              <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 text-sm font-semibold text-foreground shadow-2xl">
+                <RefreshCcw className="h-5 w-5 animate-spin text-primary" />
+                Refreshing transactions...
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

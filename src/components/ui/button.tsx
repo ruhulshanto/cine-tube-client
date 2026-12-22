@@ -8,21 +8,23 @@ import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all duration-300 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap shadow-sm transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-out outline-none select-none hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(229,9,20,0.2)] hover:shadow-[0_0_25px_rgba(229,9,20,0.4)]",
-        netflix: "bg-gradient-to-r from-[#e50914] to-[#ff4d4d] text-white shadow-[0_0_20px_rgba(229,9,20,0.3)] hover:shadow-[0_0_35px_rgba(229,9,20,0.6)] hover:scale-105 active:scale-95",
+        default:
+          "bg-gradient-to-b from-primary to-primary/90 text-primary-foreground shadow-primary/20 hover:from-primary/95 hover:to-primary hover:shadow-lg hover:shadow-primary/25",
+        netflix:
+          "border-white/10 bg-gradient-to-r from-[#e50914] via-[#f01824] to-[#ff4d4d] text-white shadow-[0_6px_18px_rgba(229,9,20,0.24)] hover:shadow-[0_10px_26px_rgba(229,9,20,0.34)]",
         outline:
-          "border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/10 hover:text-white dark:border-white/10 dark:bg-white/5",
+          "border-border bg-card/80 text-foreground hover:border-primary/35 hover:bg-muted hover:text-foreground dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-primary/30 dark:hover:bg-white/[0.08] dark:hover:text-white",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "border-border/70 bg-secondary text-secondary-foreground hover:border-border hover:bg-secondary/80",
         ghost:
-          "hover:bg-white/5 hover:text-white dark:hover:bg-white/5",
+          "text-foreground hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.08] dark:hover:text-white",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-destructive/20 bg-gradient-to-b from-destructive/10 to-destructive/[0.06] text-destructive hover:border-destructive/35 hover:bg-destructive/15 hover:shadow-destructive/10",
+        link: "text-primary shadow-none hover:translate-y-0 hover:shadow-none hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -37,7 +37,7 @@ export default function DashboardSettingsPage() {
     <div className="relative overflow-hidden pb-12">
       <div className="container mx-auto max-w-5xl">
         <div className="mb-16 space-y-4">
-          <div className="flex w-fit items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-1">
+          <div className="flex w-fit items-center gap-3 rounded-lg border border-border bg-white/5 px-3 py-1 dark:border-primary/25">
             <Settings className="h-3 w-3 text-zinc-400" />
             <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">System Configuration</span>
           </div>
@@ -65,11 +65,11 @@ export default function DashboardSettingsPage() {
                 {section.items.map((item) => (
                   <div
                     key={item.label}
-                    className="group flex cursor-pointer items-center justify-between rounded-[2rem] border border-white/5 bg-white/5 p-8 transition-all hover:bg-white/10"
+                    className="group flex cursor-pointer items-center justify-between rounded-[2rem] border border-border bg-white/5 p-8 transition-all hover:bg-white/10 dark:border-primary/35 dark:shadow-[0_0_22px_rgba(229,9,20,0.12)]"
                     onClick={() => toast.info("Maintenance Mode", { description: "Management interface is temporarily locked." })}
                   >
                     <div className="flex items-center gap-6">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-500 transition-all group-hover:bg-white group-hover:text-black">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-white/5 text-zinc-500 transition-all group-hover:bg-white group-hover:text-black dark:border-primary/20">
                         <item.icon className="h-5 w-5" />
                       </div>
                       <div className="space-y-0.5">
@@ -93,7 +93,7 @@ export default function DashboardSettingsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
-            className="flex flex-col items-center justify-between gap-8 border-t border-white/5 pt-12 md:flex-row"
+            className="flex flex-col items-center justify-between gap-8 border-t border-border pt-12 md:flex-row dark:border-primary/25"
           >
             <div className="flex items-center gap-6">
               <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-primary/20 text-primary">

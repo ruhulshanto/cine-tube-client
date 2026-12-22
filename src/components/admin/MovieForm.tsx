@@ -48,6 +48,28 @@ const defaultEmpty: AdminMovieFormValues = {
   customGenres: "",
 };
 
+function FormSectionHeading({
+  step,
+  title,
+  description,
+}: {
+  step: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="flex items-start gap-3 border-b border-border pb-3 dark:border-rose-500/20 md:col-span-2">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-primary/15 bg-primary/5 text-xs font-semibold text-primary dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
+        {step}
+      </span>
+      <div>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
+}
+
 export function movieToFormValues(movie: Movie): AdminMovieFormValues {
   return {
     title: movie.title,
@@ -157,14 +179,14 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
       <form onSubmit={form.handleSubmit(validateAndSubmit)} className="space-y-8">
         {mode === "create" && (
           <div className="flex flex-col gap-4 rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/[0.06] to-transparent p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-relaxed text-zinc-300">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Paste Cloudinary (or any HTTPS) URLs after uploading assets — same as Postman, no separate tool needed.
             </p>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="shrink-0 gap-2 rounded-xl border-amber-500/40 bg-amber-500/10 text-amber-100 hover:bg-amber-500/20"
+              className="shrink-0 gap-2 rounded-xl border-amber-500/40 bg-amber-500/10 text-amber-800 hover:bg-amber-500/20 hover:text-amber-900 dark:text-amber-100 dark:hover:text-amber-100"
               onClick={() => form.reset({ ...defaultEmpty, ...VINCENZO_SAMPLE })}
             >
               Load sample (Vincenzo)
@@ -172,6 +194,11 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
           </div>
         )}
         <div className="grid gap-6 md:grid-cols-2">
+          <FormSectionHeading
+            step="01"
+            title="Title details"
+            description="Add the title, release information, and availability."
+          />
           <FormField
             control={form.control}
             name="title"
@@ -270,8 +297,8 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
             name="director"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
-                <FormLabel className="text-zinc-200">Director (optional)</FormLabel>
-                <FormDescription className="text-zinc-500">Leave blank if you don&apos;t want to list a director.</FormDescription>
+                <FormLabel>Director (optional)</FormLabel>
+                <FormDescription className="text-muted-foreground">Leave blank if you don&apos;t want to list a director.</FormDescription>
                 <FormControl>
                   <Input {...field} className={adminInputClass} placeholder="e.g. Park Hee-joon" />
                 </FormControl>
@@ -299,27 +326,32 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
             )}
           />
 
+          <FormSectionHeading
+            step="02"
+            title="Genres & credits"
+            description="Help viewers discover this title and credit its creators."
+          />
           <FormField
             control={form.control}
             name="genres"
             render={({ field }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel>Genres</FormLabel>
-                <FormDescription className="text-zinc-500">Select one or more genres.</FormDescription>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                <FormDescription className="text-muted-foreground">Select one or more genres.</FormDescription>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                   {GENRE_OPTIONS.map((g) => (
                     <label
                       key={g}
                       className={cn(
                         "flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors",
                         field.value?.includes(g)
-                          ? "border-primary/50 bg-primary/10 text-white"
-                          : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20"
+                          ? "border-primary/50 bg-primary/10 text-foreground"
+                          : "border-border bg-muted/30 text-muted-foreground hover:border-primary/40 dark:bg-white/[0.03]"
                       )}
                     >
                       <input
                         type="checkbox"
-                        className="rounded border-white/20"
+                        className="rounded border-border accent-primary"
                         checked={field.value?.includes(g)}
                         onChange={() => {
                           const next = field.value?.includes(g)
@@ -343,7 +375,7 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
             render={({ field }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel>Extra genres (optional)</FormLabel>
-                <FormDescription className="text-zinc-500">
+                <FormDescription className="text-muted-foreground">
                   Comma-separated labels not in the list above (e.g. &quot;Musical, Biography&quot;).
                 </FormDescription>
                 <FormControl>
@@ -361,7 +393,7 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="gap-1 rounded-xl border-white/15"
+                className="gap-1 rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-primary/20"
                 onClick={() => form.setValue("cast", [...castList, ""])}
               >
                 <Plus className="h-4 w-4" />
@@ -392,7 +424,7 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="shrink-0 rounded-xl text-zinc-500 hover:text-rose-400"
+                      className="shrink-0 rounded-xl text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
                       onClick={() => {
                         const next = castList.filter((__, i) => i !== index);
                         form.setValue("cast", next.length ? next : [""]);
@@ -407,12 +439,11 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
             </div>
           </div>
 
-          <div className="md:col-span-2">
-            <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-[#e50914]">Media URLs</h3>
-            <p className="mb-4 text-sm text-zinc-500">
-              Use direct HTTPS links (e.g. from Cloudinary). Optional file upload can still be done on the API; this form sends URL strings only.
-            </p>
-          </div>
+          <FormSectionHeading
+            step="03"
+            title="Artwork & playback"
+            description="Use direct HTTPS URLs for posters, backdrops, trailers, and playback."
+          />
 
           <FormField
             control={form.control}
@@ -462,7 +493,7 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
             render={({ field }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel>Streaming URL</FormLabel>
-                <FormDescription className="text-zinc-500">Full title playback URL (e.g. same as trailer MP4 or HLS).</FormDescription>
+                <FormDescription className="text-muted-foreground">Full title playback URL (e.g. same as trailer MP4 or HLS).</FormDescription>
                 <FormControl>
                   <Input {...field} className={adminInputClass} placeholder="https://… (.mp4 / stream)" />
                 </FormControl>
@@ -472,17 +503,22 @@ export function MovieForm({ mode, movieId, initialMovie }: MovieFormProps) {
           />
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <div className="flex flex-col gap-3 border-t border-border pt-5 dark:border-rose-500/20 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
-            className="rounded-xl border-white/15"
+            className="w-full rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-rose-500/25 sm:w-auto"
             onClick={() => router.push("/dashboard/admin/movies")}
             disabled={pending}
           >
             Cancel
           </Button>
-          <Button type="submit" variant="netflix" className="rounded-xl font-black uppercase tracking-widest" disabled={pending}>
+          <Button
+            type="submit"
+            variant="netflix"
+            className="w-full rounded-xl font-semibold normal-case sm:w-auto"
+            disabled={pending}
+          >
             {pending ? (
               "Saving…"
             ) : mode === "create" ? (

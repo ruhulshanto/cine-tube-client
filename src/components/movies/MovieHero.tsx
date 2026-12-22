@@ -2,7 +2,7 @@ import { Star, Clock, Calendar, Heart, PlayCircle, Share2, Edit3, Trash2, Shoppi
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditMovieModal } from "./EditMovieModal";
 import { DeleteConfirmModal } from "./DeleteConfirmModal";
 import { MoviePlayer } from "./MoviePlayer";
@@ -32,6 +32,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
   
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
+  const autoPlayFromHistoryHandled = useRef(false);
 
   const queryClient = useQueryClient();
 
@@ -71,6 +72,27 @@ export function MovieHero({ movie }: MovieHeroProps) {
     setActiveVideoUrl(url);
     setIsPlayerOpen(true);
   };
+
+  useEffect(() => {
+    if (autoPlayFromHistoryHandled.current) return;
+    if (
+      new URLSearchParams(window.location.search).get("play") !== "1"
+      || authLoading
+      || accessLoading
+    ) return;
+
+    autoPlayFromHistoryHandled.current = true;
+    if (!hasAccess) return;
+
+    const playbackUrl = movie.streamingUrl || movie.trailerUrl;
+    if (!playbackUrl) {
+      toast.error("This title is not available for playback yet.");
+      return;
+    }
+
+    setActiveVideoUrl(playbackUrl);
+    setIsPlayerOpen(true);
+  }, [accessLoading, authLoading, hasAccess, movie.streamingUrl, movie.trailerUrl]);
 
   const handleBuy = async () => {
     try {

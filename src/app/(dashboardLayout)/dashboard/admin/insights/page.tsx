@@ -14,6 +14,10 @@ import { PageSkeleton } from "@/components/shared/AppSkeletons";
 import type { Review } from "@/types/movie.types";
 import { Clock3, CircleDollarSign, Star, Users, BarChart3 } from "lucide-react";
 
+const insightCardClass = "dashboard-themed-card";
+const insightRowClass =
+  "dashboard-insight-row rounded-2xl border border-border bg-muted/30 dark:border-primary/20 dark:bg-white/[0.03]";
+
 function reviewerName(r: Review) {
   const u = r.user as any;
   if (!u) return "Member";
@@ -83,13 +87,13 @@ export default function AdminInsightsPage() {
   if (!enabled) return null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2 border-b border-white/10 pb-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6 animate-in fade-in duration-500 sm:space-y-8">
+      <div className="flex flex-col gap-2 border-b border-border pb-8 dark:border-primary/25">
         <div className="flex items-center gap-2 text-primary">
           <BarChart3 className="h-4 w-4" />
           <span className="text-[10px] font-black uppercase tracking-widest">Admin insights</span>
         </div>
-        <h1 className="text-3xl font-black tracking-tighter text-white md:text-5xl">
+        <h1 className="text-2xl font-black tracking-tighter text-white sm:text-3xl md:text-5xl">
           Dashboard & Analytics
         </h1>
         <p className="text-zinc-400">
@@ -97,88 +101,88 @@ export default function AdminInsightsPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-white/10 bg-zinc-950/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-200">
-              <Clock3 className="h-4 w-4 text-amber-400" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <Card className={insightCardClass}>
+          <CardHeader className="px-4 pb-2 sm:px-6 lg:px-8">
+            <CardTitle className="flex items-center gap-2 text-xs font-bold text-zinc-200 sm:text-sm">
+              <Clock3 className="h-4 w-4 shrink-0 text-amber-400" />
               Pending reviews
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black tabular-nums text-white">{pendingReviewCount}</div>
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+          <CardContent className="px-4 sm:px-6 lg:px-8">
+            <div className="text-2xl font-black tabular-nums text-white sm:text-3xl">{pendingReviewCount}</div>
+            <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 sm:text-[11px] sm:tracking-widest">
               Requires moderation
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-200">
-              <Star className="h-4 w-4 text-emerald-400" />
+        <Card className={insightCardClass}>
+          <CardHeader className="px-4 pb-2 sm:px-6 lg:px-8">
+            <CardTitle className="flex items-center gap-2 text-xs font-bold text-zinc-200 sm:text-sm">
+              <Star className="h-4 w-4 shrink-0 text-emerald-400" />
               Published content
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black tabular-nums text-white">{publishedReviewsCount}</div>
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+          <CardContent className="px-4 sm:px-6 lg:px-8">
+            <div className="text-2xl font-black tabular-nums text-white sm:text-3xl">{publishedReviewsCount}</div>
+            <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 sm:text-[11px] sm:tracking-widest">
               Reviews approved
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-200">
-              <Users className="h-4 w-4 text-sky-400" />
+        <Card className={insightCardClass}>
+          <CardHeader className="px-4 pb-2 sm:px-6 lg:px-8">
+            <CardTitle className="flex items-center gap-2 text-xs font-bold text-zinc-200 sm:text-sm">
+              <Users className="h-4 w-4 shrink-0 text-sky-400" />
               Total users
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black tabular-nums text-white">
+          <CardContent className="px-4 sm:px-6 lg:px-8">
+            <div className="text-2xl font-black tabular-nums text-white sm:text-3xl">
               {dashboardStats?.totalUsers ?? 0}
             </div>
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+            <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 sm:text-[11px] sm:tracking-widest">
               Registered accounts
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-zinc-950/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm font-bold text-zinc-200">
-              <CircleDollarSign className="h-4 w-4 text-emerald-300" />
+        <Card className={insightCardClass}>
+          <CardHeader className="px-4 pb-2 sm:px-6 lg:px-8">
+            <CardTitle className="flex items-center gap-2 text-xs font-bold text-zinc-200 sm:text-sm">
+              <CircleDollarSign className="h-4 w-4 shrink-0 text-emerald-300" />
               Revenue (completed)
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black tabular-nums text-white">
+          <CardContent className="px-4 sm:px-6 lg:px-8">
+            <div className="break-words text-2xl font-black tabular-nums text-white sm:text-3xl">
               $
               {(dashboardStats?.totalRevenue ?? 0).toLocaleString(undefined, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
             </div>
-            <div className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+            <div className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 sm:text-[11px] sm:tracking-widest">
               Payments in USD
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-white/10 bg-zinc-950/35">
-          <CardHeader className="pb-4">
+      <div className="grid gap-4 2xl:grid-cols-2">
+        <Card className={insightCardClass}>
+          <CardHeader className="px-4 pb-4 sm:px-6 lg:px-8">
             <CardTitle className="text-white">Pending reviews (latest)</CardTitle>
             <CardDescription>Quick moderation view. Approve to publish.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 sm:px-6 lg:px-8">
             <div className="space-y-3">
               {pendingPreviewLoading ? (
                 <div className="space-y-2">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-14 rounded-xl border border-white/10 bg-white/5">
+                    <div key={i} className="h-14 rounded-xl border border-border bg-muted/30 dark:border-primary/20 dark:bg-white/5">
                       <Skeleton className="h-14 w-full rounded-xl bg-white/5" />
                     </div>
                   ))}
@@ -189,7 +193,7 @@ export default function AdminInsightsPage() {
                 pendingPreview.map((r) => (
                   <div
                     key={r.id ?? r._id}
-                    className="flex items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                    className={`${insightRowClass} flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between`}
                   >
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-white">{movieTitleFromReview(r)}</div>
@@ -199,7 +203,7 @@ export default function AdminInsightsPage() {
                     </div>
                     <Link
                       href="/dashboard/admin/reviews"
-                      className="shrink-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-zinc-300 hover:bg-white/10"
+                      className="shrink-0 self-start rounded-xl border border-border bg-white/5 px-3 py-2 text-[9px] font-black uppercase tracking-wider text-zinc-300 hover:bg-white/10 dark:border-primary/20 sm:text-[10px] sm:tracking-widest"
                     >
                       Review
                     </Link>
@@ -211,17 +215,17 @@ export default function AdminInsightsPage() {
         </Card>
 
         <div className="space-y-4">
-          <Card className="border-white/10 bg-zinc-950/35">
-            <CardHeader className="pb-4">
+          <Card className={insightCardClass}>
+            <CardHeader className="px-4 pb-4 sm:px-6 lg:px-8">
               <CardTitle className="text-white">Average rating per title</CardTitle>
               <CardDescription>Top rated movies by current averageRating.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 sm:px-6 lg:px-8">
               <div className="space-y-3">
                 {(dashboardStats?.topRatedMovies ?? []).map((m) => (
                   <div
                     key={m.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                    className={`${insightRowClass} flex items-center justify-between gap-4 px-4 py-3`}
                   >
                     <div className="min-w-0">
                       <div className="truncate font-semibold text-white">{m.title}</div>
@@ -241,19 +245,19 @@ export default function AdminInsightsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-white/10 bg-zinc-950/35">
-            <CardHeader className="pb-4">
+          <Card className={insightCardClass}>
+            <CardHeader className="px-4 pb-4 sm:px-6 lg:px-8">
               <CardTitle className="text-white">User activity</CardTitle>
               <CardDescription>Latest registered members.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 sm:px-6 lg:px-8">
               <div className="space-y-3">
                 {(userStats?.recentUsers ?? []).slice(0, 6).map((u) => {
                   const name = [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.email;
                   return (
                     <div
                       key={u.id}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"
+                      className={`${insightRowClass} flex items-center justify-between gap-4 px-4 py-3`}
                     >
                       <div className="min-w-0">
                         <div className="truncate font-semibold text-white">{name}</div>
@@ -261,7 +265,7 @@ export default function AdminInsightsPage() {
                           {u.role} · {new Date(u.createdAt).toLocaleDateString()}
                         </div>
                       </div>
-                      <span className="shrink-0 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-zinc-300">
+                      <span className="shrink-0 rounded-xl border border-border bg-white/5 px-3 py-1 text-[9px] font-black uppercase tracking-wider text-zinc-300 dark:border-primary/20 sm:text-[10px] sm:tracking-widest">
                         New
                       </span>
                     </div>

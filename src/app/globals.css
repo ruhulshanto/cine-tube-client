@@ -89,6 +89,20 @@
     box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.6);
   }
 
+  .dashboard-themed-card {
+    background-color: var(--card);
+    border-color: var(--border);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    backdrop-filter: none;
+  }
+
+  .dark .dashboard-themed-card {
+    background-color: rgb(11 11 11 / 72%);
+    border-color: rgba(229, 9, 20, 0.35);
+    box-shadow: 0 0 22px rgba(229, 9, 20, 0.12), 0 24px 48px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(64px);
+  }
+
   .text-shadow-glow {
     text-shadow: 0 0 15px rgba(229, 9, 20, 0.45);
   }
@@ -175,6 +189,31 @@ html.light {
 html.light body {
   background-color: var(--background);
   color: var(--foreground);
+}
+
+html.light .dashboard-themed-card {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  border-color: rgb(148 163 184 / 26%);
+  box-shadow: 0 14px 32px rgb(15 23 42 / 6%);
+}
+
+html.light .dashboard-themed-card [data-slot="card-title"],
+html.light .dashboard-themed-card .text-white {
+  color: #172033;
+}
+
+html.light .dashboard-themed-card .text-zinc-200 {
+  color: #334155;
+}
+
+html.light .dashboard-themed-card [data-slot="card-description"],
+html.light .dashboard-themed-card .text-zinc-500 {
+  color: #64748b;
+}
+
+html.light .dashboard-insight-row {
+  background-color: #f8fafc;
+  border-color: rgb(148 163 184 / 22%);
 }
 
 html.light :where(

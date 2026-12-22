@@ -22,6 +22,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageSkeleton } from "@/components/shared/AppSkeletons";
 import { ChevronUp, ChevronDown, Plus, X } from "lucide-react";
 
+const curationRowClass =
+  "rounded-xl border border-border bg-muted/30 dark:border-primary/20 dark:bg-white/[0.03]";
+
 function moveItem<T>(arr: T[], from: number, to: number) {
   if (from === to) return arr;
   const next = [...arr];
@@ -32,21 +35,28 @@ function moveItem<T>(arr: T[], from: number, to: number) {
 
 function MovieMiniRow({ movie, onRemove }: { movie: Movie; onRemove: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-      <div className="flex items-center gap-3 min-w-0">
+    <div className={`${curationRowClass} flex items-center justify-between gap-3 px-3 py-2`}>
+      <div className="flex min-w-0 items-center gap-3">
         <img
           src={movie.posterUrl || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=120"}
           alt={movie.title}
-          className="h-12 w-8 rounded-md object-cover"
+          className="h-12 w-8 shrink-0 rounded-md object-cover"
         />
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-white">{movie.title}</p>
-          <p className="text-[11px] font-semibold text-zinc-400">
+          <p className="truncate text-sm font-medium text-foreground">{movie.title}</p>
+          <p className="text-xs text-muted-foreground">
             {movie.releaseYear} · {movie.mediaType}
           </p>
         </div>
       </div>
-      <Button variant="outline" size="sm" className="h-9 rounded-xl border-white/10 bg-black/20" onClick={onRemove}>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={`Remove ${movie.title}`}
+        className="h-9 w-9 shrink-0 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
+        onClick={onRemove}
+      >
         <X className="h-4 w-4" />
       </Button>
     </div>
@@ -169,18 +179,18 @@ export default function HomeCurationAdminPage() {
     "Failed to load curated lists.";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-2 border-b border-white/10 pb-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 font-sans animate-in fade-in duration-500 sm:space-y-8">
+      <div className="flex flex-col gap-2 border-b border-border pb-6 dark:border-primary/25">
         <div className="flex items-center gap-2 text-amber-500">
           <Plus className="h-4 w-4" />
           <span className="text-[10px] font-black uppercase tracking-widest">Homepage curation</span>
         </div>
-        <h1 className="text-3xl font-black tracking-tighter text-white md:text-5xl">Featured + Editor’s Picks</h1>
-        <p className="text-zinc-400">Admin chooses which titles appear on the public homepage.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-5xl">Featured + Editor’s Picks</h1>
+        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">Admin chooses which titles appear on the public homepage.</p>
       </div>
 
       {hasLoadError && (
-        <Alert className="rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-100">
+        <Alert className="rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-800 dark:text-rose-100">
           <AlertTitle>Couldn’t load homepage curation data</AlertTitle>
           <AlertDescription>{loadErrorMessage}</AlertDescription>
           <AlertAction>
@@ -188,7 +198,7 @@ export default function HomeCurationAdminPage() {
               type="button"
               size="sm"
               variant="outline"
-              className="h-9 rounded-xl border-white/15 bg-black/20 text-white hover:bg-white/10"
+              className="h-9 rounded-xl border-border bg-card text-foreground shadow-sm hover:bg-muted dark:border-primary/20 dark:bg-zinc-950/40"
               onClick={() => {
                 featuredQuery.refetch();
                 editorsQuery.refetch();
@@ -200,22 +210,22 @@ export default function HomeCurationAdminPage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
+      <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] 2xl:gap-6">
         <div className="space-y-4">
-          <Card className="border-white/10 bg-zinc-950/50">
-            <CardHeader>
-              <CardTitle className="text-white">Selected lists</CardTitle>
-              <CardDescription>Reorder with arrows, remove with X, then Save.</CardDescription>
+          <Card className="dashboard-themed-card">
+            <CardHeader className="px-4 sm:px-6 lg:px-8">
+              <CardTitle className="normal-case text-lg font-semibold tracking-tight text-foreground">Selected lists</CardTitle>
+              <CardDescription className="text-muted-foreground">Reorder with arrows, remove with X, then save.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-6 px-4 sm:px-6 lg:px-8">
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-black uppercase tracking-widest text-primary">Featured</h2>
-                  <div className="flex gap-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-sm font-semibold text-primary">Featured</h2>
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
                       variant={activeTarget === "featured" ? "netflix" : "outline"}
-                      className="rounded-2xl border-white/10"
+                      className="w-full rounded-xl border-border font-sans sm:w-auto dark:border-primary/20"
                       onClick={() => setActiveTarget("featured")}
                     >
                       Add to Featured
@@ -224,7 +234,7 @@ export default function HomeCurationAdminPage() {
                 </div>
                 <div className="space-y-3">
                   {featuredMovies.length === 0 ? (
-                    <p className="text-sm text-zinc-400">No featured titles yet.</p>
+                    <p className="text-sm text-muted-foreground">No featured titles yet.</p>
                   ) : (
                     featuredMovies.map((m, idx) => (
                       <div key={m.id} className="space-y-2">
@@ -234,7 +244,8 @@ export default function HomeCurationAdminPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 rounded-xl border-white/10 bg-black/20"
+                            aria-label={`Move ${m.title} up in Featured`}
+                            className="h-9 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
                             disabled={idx === 0}
                             onClick={() => handleMove("featured", m.id, -1)}
                           >
@@ -244,7 +255,8 @@ export default function HomeCurationAdminPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 rounded-xl border-white/10 bg-black/20"
+                            aria-label={`Move ${m.title} down in Featured`}
+                            className="h-9 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
                             disabled={idx === featuredMovies.length - 1}
                             onClick={() => handleMove("featured", m.id, 1)}
                           >
@@ -258,12 +270,12 @@ export default function HomeCurationAdminPage() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-black uppercase tracking-widest text-amber-500">Editor’s Picks</h2>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 className="text-sm font-semibold text-amber-600 dark:text-amber-400">Editor’s Picks</h2>
                   <Button
                     type="button"
                     variant={activeTarget === "editors" ? "netflix" : "outline"}
-                    className="rounded-2xl border-white/10"
+                    className="w-full rounded-xl border-border font-sans sm:w-auto dark:border-primary/20"
                     onClick={() => setActiveTarget("editors")}
                   >
                     Add to Editor’s Picks
@@ -271,7 +283,7 @@ export default function HomeCurationAdminPage() {
                 </div>
                 <div className="space-y-3">
                   {editorsMovies.length === 0 ? (
-                    <p className="text-sm text-zinc-400">No editor picks yet.</p>
+                    <p className="text-sm text-muted-foreground">No editor picks yet.</p>
                   ) : (
                     editorsMovies.map((m, idx) => (
                       <div key={m.id} className="space-y-2">
@@ -281,7 +293,8 @@ export default function HomeCurationAdminPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 rounded-xl border-white/10 bg-black/20"
+                            aria-label={`Move ${m.title} up in Editor's Picks`}
+                            className="h-9 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
                             disabled={idx === 0}
                             onClick={() => handleMove("editors", m.id, -1)}
                           >
@@ -291,7 +304,8 @@ export default function HomeCurationAdminPage() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 rounded-xl border-white/10 bg-black/20"
+                            aria-label={`Move ${m.title} down in Editor's Picks`}
+                            className="h-9 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
                             disabled={idx === editorsMovies.length - 1}
                             onClick={() => handleMove("editors", m.id, 1)}
                           >
@@ -304,8 +318,8 @@ export default function HomeCurationAdminPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col items-end gap-3 sm:flex-row sm:justify-between">
-                <p className="text-[11px] text-zinc-500">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   Tip: Choose the target list with buttons, then Add from the search results.
                 </p>
                 <Button
@@ -313,7 +327,7 @@ export default function HomeCurationAdminPage() {
                   variant="netflix"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className="rounded-2xl font-black uppercase tracking-widest text-[10px]"
+                  className="w-full rounded-xl font-sans text-sm font-semibold normal-case sm:w-auto"
                 >
                   {isSaving ? "Saving…" : "Save changes"}
                 </Button>
@@ -323,17 +337,17 @@ export default function HomeCurationAdminPage() {
         </div>
 
         <div className="space-y-4">
-          <Card className="border-white/10 bg-zinc-950/50">
-            <CardHeader>
-              <CardTitle className="text-white">Search catalog</CardTitle>
-              <CardDescription>Add titles to your selected lists.</CardDescription>
+          <Card className="dashboard-themed-card">
+            <CardHeader className="px-4 sm:px-6 lg:px-8">
+              <CardTitle className="normal-case text-lg font-semibold tracking-tight text-foreground">Search catalog</CardTitle>
+              <CardDescription className="text-muted-foreground">Add titles to your selected lists.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 px-4 sm:px-6 lg:px-8">
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by title..."
-                className="rounded-2xl border-white/10 bg-white/5"
+                className="rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:ring-primary/30"
               />
 
               {searchQuery.isLoading && debouncedSearch.trim() ? (
@@ -345,20 +359,22 @@ export default function HomeCurationAdminPage() {
               ) : null}
 
               {searchQuery.data?.data && debouncedSearch.trim() ? (
-                <div className="space-y-2 max-h-[420px] overflow-auto pr-2">
+                <div className="max-h-[420px] space-y-2 overflow-auto pr-2">
                   {searchQuery.data.data.map((m) => {
                     const already = activeTarget === "featured" ? featuredIds.includes(m.id) : editorsIds.includes(m.id);
                     return (
-                      <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                      <div key={m.id} className={`${curationRowClass} flex items-center justify-between gap-3 px-3 py-2`}>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-white">{m.title}</p>
-                          <p className="text-[11px] font-semibold text-zinc-400">{m.releaseYear}</p>
+                          <p className="truncate text-sm font-medium text-foreground">{m.title}</p>
+                          <p className="text-xs text-muted-foreground">{m.releaseYear}</p>
                         </div>
                         <Button
                           type="button"
                           size="sm"
                           variant={already ? "outline" : "netflix"}
-                          className="h-9 rounded-xl border-white/10 bg-black/20"
+                          className={already
+                            ? "h-9 shrink-0 rounded-xl border-border bg-card text-foreground shadow-sm dark:border-primary/20 dark:bg-zinc-950/40"
+                            : "h-9 shrink-0 rounded-xl"}
                           disabled={already}
                           onClick={() => handleAddMovie(m)}
                         >
@@ -370,7 +386,7 @@ export default function HomeCurationAdminPage() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-zinc-400">Type to search and add titles.</p>
+                <p className="text-sm text-muted-foreground">Type to search and add titles.</p>
               )}
             </CardContent>
           </Card>

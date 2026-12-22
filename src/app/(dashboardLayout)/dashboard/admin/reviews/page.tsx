@@ -15,6 +15,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Film,
+  LoaderCircle,
   RefreshCcw,
   ShieldAlert,
   XCircle,
@@ -113,6 +114,13 @@ export default function AdminReviewModerationPage() {
       ? moderateMutation.variables.id
       : null;
 
+  const handleRefresh = async () => {
+    await Promise.all([
+      refetch(),
+      queryClient.invalidateQueries({ queryKey: ADMIN_PENDING_REVIEW_COUNT_QUERY_KEY }),
+    ]);
+  };
+
   if (authLoading) {
     return <PageSkeleton variant="dashboard" className="min-h-[40vh]" />;
   }
@@ -122,55 +130,62 @@ export default function AdminReviewModerationPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="mb-2 flex w-fit items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-1">
+    <div className="mx-auto w-full max-w-6xl space-y-6 font-sans animate-in fade-in slide-in-from-bottom-4 duration-500 sm:space-y-8">
+      <div className="flex flex-col gap-5 border-b border-border pb-6 dark:border-rose-500/30 sm:pb-8 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <div className="mb-3 flex w-fit items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5">
             <ShieldAlert className="h-3 w-3 text-amber-500" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-500">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
               Admin · Moderation
             </span>
           </div>
-          <h1 className="text-3xl font-black tracking-tighter text-white md:text-5xl">
-            Review <span className="text-primary italic">Queue</span>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-5xl">
+            Review Queue
           </h1>
-          <p className="mt-2 max-w-xl text-zinc-400">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Pending submissions. Approve to publish or reject to hide from the public catalog.
           </p>
         </div>
         <Button
+          type="button"
           variant="outline"
-          size="lg"
-          onClick={() => refetch()}
+          onClick={handleRefresh}
           disabled={isFetching}
-          className="h-12 shrink-0 gap-2 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10"
+          className="h-11 w-full shrink-0 gap-2 rounded-xl border-border bg-card font-sans text-foreground shadow-sm hover:bg-muted hover:text-foreground dark:border-rose-500/30 sm:w-auto"
         >
-          <RefreshCcw className={cn("h-4 w-4", isFetching && "opacity-50")} />
-          Refresh
+          <RefreshCcw className={cn("h-4 w-4", isFetching && "animate-spin")} />
+          {isFetching ? "Refreshing…" : "Refresh"}
         </Button>
       </div>
 
       {isLoading && (
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-40 w-full rounded-3xl border border-white/5 bg-white/5" />
+            <Skeleton key={i} className="h-40 w-full rounded-3xl border border-border bg-muted/40 dark:border-rose-500/20 dark:bg-white/[0.03]" />
           ))}
         </div>
       )}
 
       {isError && (
-        <Card className="border-rose-500/20 bg-rose-500/5">
+        <Card className="dashboard-themed-card rounded-3xl border-rose-500/25 bg-rose-500/5 dark:border-rose-500/40">
           <CardHeader className="flex flex-row items-center gap-4">
             <AlertCircle className="h-10 w-10 text-rose-500" />
             <div>
-              <CardTitle className="text-white">Could not load reviews</CardTitle>
-              <CardDescription className="text-zinc-400">
+              <CardTitle className="normal-case text-lg font-semibold tracking-tight text-foreground">Could not load reviews</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 Check your connection or try again.
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" onClick={() => refetch()} className="rounded-xl">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleRefresh}
+              disabled={isFetching}
+              className="rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-rose-500/30"
+            >
+              {isFetching && <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />}
               Retry
             </Button>
           </CardContent>
@@ -178,14 +193,14 @@ export default function AdminReviewModerationPage() {
       )}
 
       {!isLoading && !isError && reviews.length === 0 && (
-        <Card className="border-white/10 bg-zinc-950/40">
+        <Card className="dashboard-themed-card rounded-3xl">
           <CardContent className="flex flex-col items-center gap-6 py-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5">
-              <Film className="h-8 w-8 text-zinc-600" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-muted/50 dark:border-rose-500/20 dark:bg-white/[0.03]">
+              <Film className="h-8 w-8 text-muted-foreground" />
             </div>
             <div>
-              <p className="text-xl font-black text-white">Queue is clear</p>
-              <p className="mt-2 max-w-md text-zinc-500">
+              <p className="text-xl font-semibold text-foreground">Queue is clear</p>
+              <p className="mt-2 max-w-md text-muted-foreground">
                 There are no reviews waiting for moderation right now.
               </p>
             </div>
@@ -208,27 +223,27 @@ export default function AdminReviewModerationPage() {
             return (
               <Card
                 key={rid}
-                className="overflow-hidden border-white/10 bg-zinc-950/50 shadow-xl backdrop-blur-sm"
+                className="dashboard-themed-card overflow-hidden rounded-3xl"
               >
-                <CardHeader className="space-y-3 border-b border-white/5 pb-4">
+                <CardHeader className="space-y-3 border-b border-border pb-4 dark:border-rose-500/20">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-1">
-                      <CardTitle className="truncate text-lg text-white md:text-xl">
+                      <CardTitle className="truncate text-lg font-semibold tracking-tight text-foreground md:text-xl">
                         {reviewUserName(review)}
                       </CardTitle>
                       <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                         {mid ? (
                           <Link
                             href={`/movies/${mid}`}
-                            className="font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+                            className="font-semibold text-sky-700 hover:text-sky-800 hover:underline dark:text-sky-400 dark:hover:text-sky-300"
                           >
                             {movieTitle(review)}
                           </Link>
                         ) : (
-                          <span className="text-zinc-300">{movieTitle(review)}</span>
+                          <span className="text-foreground">{movieTitle(review)}</span>
                         )}
-                        <span className="text-zinc-600">·</span>
-                        <span className="text-zinc-500">
+                        <span className="text-muted-foreground">·</span>
+                        <span className="text-muted-foreground">
                           {created
                             ? new Date(created).toLocaleString(undefined, {
                                 dateStyle: "medium",
@@ -239,44 +254,42 @@ export default function AdminReviewModerationPage() {
                       </CardDescription>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-black uppercase tracking-wider text-amber-400">
+                      <span className="rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                         {ratingNum}/10
                       </span>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-6 pt-4">
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-300 md:text-base">
+                <CardContent className="space-y-6 px-4 pt-4 sm:px-6">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90 md:text-base">
                     {content}
                   </p>
                   <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <Button
                       type="button"
-                      variant="outline"
-                      className="h-11 w-full gap-2 rounded-xl border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white sm:w-auto"
+                      className="group/approve h-11 w-full gap-2 rounded-xl border-emerald-500/30 bg-gradient-to-r from-emerald-600 to-teal-600 font-semibold text-white shadow-[0_6px_18px_rgba(16,185,129,0.2)] hover:border-emerald-400 hover:from-emerald-500 hover:to-teal-500 hover:shadow-[0_10px_24px_rgba(16,185,129,0.3)] sm:w-auto"
                       disabled={!!busyId}
                       onClick={() => moderateMutation.mutate({ id: rid, status: "APPROVED" })}
                     >
                       {isBusy && moderateMutation.variables?.status === "APPROVED" ? (
-                        <Skeleton className="h-4 w-4 rounded-full bg-white/30" />
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
                       ) : (
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="h-4 w-4 transition-transform group-hover/approve:scale-110" />
                       )}
-                      Approve
+                      {isBusy && moderateMutation.variables?.status === "APPROVED" ? "Approving…" : "Approve"}
                     </Button>
                     <Button
                       type="button"
-                      variant="outline"
-                      className="h-11 w-full gap-2 rounded-xl border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-600 hover:text-white sm:w-auto"
+                      className="group/reject h-11 w-full gap-2 rounded-xl border-rose-500/30 bg-gradient-to-r from-rose-600 to-red-600 font-semibold text-white shadow-[0_6px_18px_rgba(244,63,94,0.2)] hover:border-rose-400 hover:from-rose-500 hover:to-red-500 hover:shadow-[0_10px_24px_rgba(244,63,94,0.3)] sm:w-auto"
                       disabled={!!busyId}
                       onClick={() => moderateMutation.mutate({ id: rid, status: "REJECTED" })}
                     >
                       {isBusy && moderateMutation.variables?.status === "REJECTED" ? (
-                        <Skeleton className="h-4 w-4 rounded-full bg-white/30" />
+                        <LoaderCircle className="h-4 w-4 animate-spin" />
                       ) : (
-                        <XCircle className="h-4 w-4" />
+                        <XCircle className="h-4 w-4 transition-transform group-hover/reject:scale-110" />
                       )}
-                      Reject
+                      {isBusy && moderateMutation.variables?.status === "REJECTED" ? "Rejecting…" : "Reject"}
                     </Button>
                   </div>
                 </CardContent>

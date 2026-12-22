@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { motion } from "framer-motion";
-import { Mail, Calendar, Shield, Bookmark, Play, Heart, Star, Sparkles, Camera } from "lucide-react";
+import { Mail, Calendar, Shield, Bookmark, Play, Heart, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageSkeleton } from "@/components/shared/AppSkeletons";
 import Link from "next/link";
@@ -17,6 +17,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png"];
 export default function DashboardProfilePage() {
   const { user, isLoading, setProfileImage, refreshProfile } = useAuth();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const avatarDialogRef = useRef<HTMLDialogElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -67,6 +68,11 @@ export default function DashboardProfilePage() {
     inputRef.current?.click();
   };
 
+  const handleOpenAvatarPreview = () => {
+    const dialog = avatarDialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+
   const handleFileChange = (file?: File) => {
     if (!file) return;
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -104,7 +110,7 @@ export default function DashboardProfilePage() {
   }
 
   return (
-    <div className="relative overflow-hidden pb-12">
+    <div className="relative overflow-x-clip pb-12">
       <div className="container mx-auto max-w-6xl">
         <div className="relative z-10 flex flex-col items-start gap-16 lg:flex-row">
           <motion.div
@@ -113,26 +119,43 @@ export default function DashboardProfilePage() {
             className="flex w-full flex-col items-center space-y-8 text-center lg:w-1/3"
           >
             <div className="group relative">
-              <div className="relative z-20 h-64 w-64 overflow-hidden rounded-full border-4 border-white/5 shadow-[0_32px_64px_-16px_rgba(0,0,0,1)] ring-1 ring-white/10 transition-transform duration-700 group-hover:scale-105">
+              <button
+                type="button"
+                onClick={handleOpenAvatarPreview}
+                aria-label="View profile picture"
+                className="relative z-20 block h-64 w-64 cursor-zoom-in overflow-hidden rounded-full border-4 border-white/15 shadow-[0_32px_64px_-16px_rgba(0,0,0,1)] ring-1 ring-white/15 transition-transform duration-700 group-hover:scale-105"
+              >
                 <img
                   src={currentAvatar}
                   alt="Avatar"
                   className="h-full w-full bg-zinc-900 object-cover"
                 />
-                <button
-                  type="button"
-                  onClick={handleChooseFile}
-                  className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                >
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-wider text-white">
-                    <Camera className="h-4 w-4" />
-                    Change photo
-                  </span>
-                </button>
-              </div>
+              </button>
               <div className="absolute -inset-4 z-10 rounded-full bg-primary/20 opacity-50 blur-3xl transition-opacity group-hover:opacity-100" />
-              
             </div>
+
+            <dialog
+              ref={avatarDialogRef}
+              aria-label={`${displayName}'s profile picture`}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) event.currentTarget.close();
+              }}
+              className="relative m-auto max-h-[90dvh] max-w-[90vw] overflow-visible rounded-3xl border border-white/20 bg-zinc-950/95 p-3 text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+            >
+              <button
+                type="button"
+                onClick={() => avatarDialogRef.current?.close()}
+                aria-label="Close profile picture preview"
+                className="absolute right-5 top-5 z-10 rounded-full border border-white/20 bg-black/70 p-2 text-white transition-colors hover:bg-black"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <img
+                src={currentAvatar}
+                alt={`${displayName}'s profile picture`}
+                className="block max-h-[85dvh] max-w-[85vw] rounded-2xl object-contain"
+              />
+            </dialog>
 
             <input
               ref={inputRef}
@@ -142,7 +165,7 @@ export default function DashboardProfilePage() {
               onChange={(e) => handleFileChange(e.target.files?.[0])}
             />
 
-            <div className="w-full max-w-md space-y-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-left">
+            <div className="w-full max-w-md space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4 text-left">
               <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">
                 Profile Picture
               </p>
@@ -191,18 +214,18 @@ export default function DashboardProfilePage() {
                 {displayName}
               </h1>
               <div className="flex flex-wrap justify-center gap-3">
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2">
+                <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2">
                   <Shield className="h-3.5 w-3.5 text-primary" />
                   <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{user?.role} Access</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-2 text-zinc-400">
+                <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2 text-zinc-400">
                   <Calendar className="h-3.5 w-3.5" />
                   <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Joined 2024</span>
                 </div>
               </div>
             </div>
 
-            <div className="w-full space-y-6 rounded-[2rem] border border-white/5 bg-white/5 p-8 text-left">
+            <div className="w-full space-y-6 rounded-[2rem] border border-white/15 bg-white/5 p-8 text-left">
               <div className="space-y-1">
                 <p className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-zinc-500">
                   <Mail className="h-3 w-3" /> Communication Line
@@ -220,7 +243,7 @@ export default function DashboardProfilePage() {
               <Link href="/dashboard/settings" className="block pt-4">
                 <Button
                   variant="outline"
-                  className="h-14 w-full rounded-xl border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest transition-all hover:bg-white/10"
+                  className="h-14 w-full rounded-xl border-white/15 bg-white/5 text-[10px] font-black uppercase tracking-widest transition-all hover:bg-white/10"
                 >
                   Configure Authority
                 </Button>
@@ -235,21 +258,21 @@ export default function DashboardProfilePage() {
               transition={{ delay: 0.2 }}
               className="grid grid-cols-1 gap-6 md:grid-cols-3"
             >
-              <div className="cursor-default rounded-[2rem] border border-white/5 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
+              <div className="cursor-default rounded-[2rem] border border-white/15 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
                 <Heart className="mb-6 h-8 w-8 text-primary" />
                 <h3 className="text-3xl font-black tracking-tighter text-white">
                   {statsLoading ? "—" : (statsData?.heartsGiven ?? 0)}
                 </h3>
                 <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">Hearts Given</p>
               </div>
-              <div className="cursor-default rounded-[2rem] border border-white/5 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
+              <div className="cursor-default rounded-[2rem] border border-white/15 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
                 <Bookmark className="mb-6 h-8 w-8 text-blue-500" />
                 <h3 className="text-3xl font-black tracking-tighter text-white">
                   {statsLoading ? "—" : (statsData?.watchlistCount ?? 0)}
                 </h3>
                 <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-zinc-500">In Watchlist</p>
               </div>
-              <div className="cursor-default rounded-[2rem] border border-white/5 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
+              <div className="cursor-default rounded-[2rem] border border-white/15 bg-white/5 p-8 transition-all hover:scale-[1.02] hover:bg-white/10">
                 <Star className="mb-6 h-8 w-8 text-amber-500" />
                 <h3 className="text-3xl font-black tracking-tighter text-white">
                   {statsLoading
@@ -266,7 +289,7 @@ export default function DashboardProfilePage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.4 }}
-              className="group relative overflow-hidden rounded-[3rem] border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-12"
+              className="group relative overflow-hidden rounded-[3rem] border border-white/15 bg-gradient-to-br from-white/5 to-transparent p-12"
             >
               <div className="absolute right-0 top-0 scale-150 rotate-12 p-12 opacity-5 transition-transform duration-1000 group-hover:scale-[1.7] group-hover:rotate-0">
                 <Play className="h-64 w-64 text-white" />
@@ -295,7 +318,7 @@ export default function DashboardProfilePage() {
                   <Link href="/watchlist">
                     <Button
                       variant="outline"
-                      className="h-14 gap-3 rounded-xl border-white/10 bg-white/5 px-8 text-[10px] font-black uppercase tracking-widest text-zinc-400"
+                      className="h-14 gap-3 rounded-xl border-white/15 bg-white/5 px-8 text-[10px] font-black uppercase tracking-widest text-zinc-400"
                     >
                       Open Vault
                     </Button>

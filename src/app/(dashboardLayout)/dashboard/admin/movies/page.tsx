@@ -12,7 +12,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { GENRE_OPTIONS } from "@/lib/adminMovie.schemas";
-import { adminInputClass, adminOptionClass, adminSelectClass } from "@/lib/adminFormStyles";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { PageSkeleton } from "@/components/shared/AppSkeletons";
@@ -20,6 +19,15 @@ import { Film, Pencil, Plus, RefreshCcw, Search, Trash2 } from "lucide-react";
 import type { Movie } from "@/types/movie.types";
 
 const ITEMS_PER_PAGE = 10;
+
+function pricingBadgeClass(pricingType: Movie["pricingType"]) {
+  return cn(
+    "inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
+    pricingType === "FREE" && "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    pricingType === "PREMIUM" && "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    pricingType === "RENTAL" && "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+  );
+}
 
 export default function AdminMoviesPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -69,6 +77,7 @@ export default function AdminMoviesPage() {
   const safeCurrentPage = totalPages > 0 ? Math.min(currentPage, totalPages) : 1;
   const start = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
   const paginatedMovies = movies.slice(start, start + ITEMS_PER_PAGE);
+  const end = Math.min(start + ITEMS_PER_PAGE, movies.length);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteMovie(id),
@@ -92,199 +101,318 @@ export default function AdminMoviesPage() {
   if (user?.role !== "ADMIN") return null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-amber-500">Admin · Library</p>
-          <h1 className="text-3xl font-black tracking-tighter text-white md:text-5xl">
-            Movie <span className="text-primary italic">Management</span>
+    <div className="mx-auto w-full max-w-7xl space-y-6 font-sans animate-in fade-in duration-500 sm:space-y-8">
+      <div className="flex flex-col gap-5 border-b border-border pb-6 dark:border-primary/25 sm:pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-2 text-amber-600 dark:text-amber-400">
+            <Film className="h-4 w-4" />
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em]">Admin · Library</p>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-5xl">
+            Movie Management
           </h1>
-          <p className="mt-2 text-zinc-400">Create, edit, or remove titles in the catalog.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Create, edit, and organize titles in your catalog.
+          </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Button
+            type="button"
             variant="outline"
-            className="rounded-2xl border-white/10"
+            className="w-full rounded-xl border-border bg-card font-sans text-foreground shadow-sm hover:bg-muted hover:text-foreground dark:border-primary/20 sm:w-auto"
             onClick={() => refetch()}
             disabled={isFetching}
           >
-            <RefreshCcw className={cn("mr-2 h-4 w-4", isFetching && "opacity-50")} />
-            Refresh
+            <RefreshCcw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
+            {isFetching ? "Refreshing…" : "Refresh"}
           </Button>
-          <Link href="/dashboard/admin/movies/create">
-            <Button variant="netflix" className="rounded-2xl font-black uppercase tracking-widest">
+          <Link href="/dashboard/admin/movies/create" className="w-full sm:w-auto">
+            <Button variant="netflix" className="w-full rounded-xl font-sans font-semibold normal-case sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
-              Upload movie
+              Add a title
             </Button>
           </Link>
         </div>
       </div>
 
-      <Card className="border-white/10 bg-zinc-950/40">
-        <CardHeader className="space-y-4 border-b border-white/5 pb-6">
-          <CardTitle className="text-lg text-white">Search & filters</CardTitle>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-              <Input
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search title, synopsis, director…"
-                className={cn("h-11 pl-10", adminInputClass)}
-              />
-            </div>
-            <div className="flex flex-wrap gap-3">
+      <Card className="dashboard-themed-card rounded-3xl">
+        <CardHeader className="space-y-4 border-b border-border px-4 pb-5 dark:border-primary/20 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="normal-case text-lg font-semibold tracking-tight text-foreground">Catalog</CardTitle>
+            <span className="w-fit rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground dark:border-primary/20 dark:bg-white/[0.03]">
+              {movies.length} {movies.length === 1 ? "title" : "titles"}
+            </span>
+          </div>
+          <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(10rem,0.35fr)_minmax(10rem,0.35fr)]">
+            <label className="min-w-0 space-y-1.5 sm:col-span-2 lg:col-span-1">
+              <span className="text-xs font-medium text-muted-foreground">Search</span>
+              <span className="relative block">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search title, synopsis, director…"
+                  aria-label="Search movies"
+                  className="h-11 rounded-xl border-border bg-background pl-10 text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:ring-primary/30"
+                />
+              </span>
+            </label>
+            <label className="min-w-0 space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Genre</span>
               <select
                 value={genreFilter}
                 onChange={(e) => {
                   setGenreFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className={cn("min-w-[160px]", adminSelectClass)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                <option value="" className={adminOptionClass}>
-                  All genres
-                </option>
+                <option value="">All genres</option>
                 {GENRE_OPTIONS.map((g) => (
-                  <option key={g} value={g} className={adminOptionClass}>
+                  <option key={g} value={g}>
                     {g}
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="min-w-0 space-y-1.5">
+              <span className="text-xs font-medium text-muted-foreground">Pricing</span>
               <select
                 value={pricingFilter}
                 onChange={(e) => {
                   setPricingFilter(e.target.value as typeof pricingFilter);
                   setCurrentPage(1);
                 }}
-                className={cn("min-w-[140px]", adminSelectClass)}
+                className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground shadow-sm focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
-                <option value="" className={adminOptionClass}>
-                  All pricing
-                </option>
-                <option value="FREE" className={adminOptionClass}>
-                  Free
-                </option>
-                <option value="PREMIUM" className={adminOptionClass}>
-                  Premium
-                </option>
-                <option value="RENTAL" className={adminOptionClass}>
-                  Rental
-                </option>
+                <option value="">All pricing</option>
+                <option value="FREE">Free</option>
+                <option value="PREMIUM">Premium</option>
+                <option value="RENTAL">Rental</option>
               </select>
-            </div>
+            </label>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="space-y-3 p-6">
+            <div className="space-y-3 p-4 sm:p-6">
               {[1, 2, 3, 4, 5].map((i) => (
-                <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                <Skeleton key={i} className="h-20 w-full rounded-xl" />
               ))}
             </div>
           ) : isError ? (
-            <div className="p-12 text-center text-rose-400">Failed to load movies.</div>
+            <div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
+              <Film className="h-10 w-10 text-rose-500" />
+              <p className="text-sm font-medium text-foreground">We couldn’t load the catalog.</p>
+              <p className="text-sm text-muted-foreground">Check your connection and try again.</p>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-1 rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-primary/20"
+                onClick={() => refetch()}
+              >
+                Try again
+              </Button>
+            </div>
           ) : movies.length === 0 ? (
-            <div className="flex flex-col items-center gap-4 py-20 text-center">
-              <Film className="h-12 w-12 text-zinc-600" />
-              <p className="text-zinc-400">No movies match your filters.</p>
+            <div className="flex flex-col items-center gap-3 px-4 py-14 text-center sm:py-20">
+              <div className="grid h-14 w-14 place-items-center rounded-2xl border border-border bg-muted/50 text-muted-foreground dark:border-primary/20 dark:bg-white/[0.03]">
+                <Film className="h-6 w-6" />
+              </div>
+              <p className="font-medium text-foreground">No titles found</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                Try adjusting your search or filters to find a movie.
+              </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.02] text-[10px] font-black uppercase tracking-widest text-zinc-500">
-                    <th className="px-6 py-4">Title</th>
-                    <th className="px-6 py-4">Year</th>
-                    <th className="px-6 py-4">Genres</th>
-                    <th className="px-6 py-4">Pricing</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/[0.06]">
-                  {paginatedMovies.map((m: Movie) => (
-                    <tr key={m.id} className="hover:bg-white/[0.02]">
-                      <td className="px-6 py-4 font-semibold text-white">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <img
-                            src={
-                              m.posterUrl ||
-                              "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2000"
-                            }
-                            alt={m.title}
-                            className="h-12 w-9 rounded-xl border border-white/10 bg-black/30 object-cover flex-shrink-0 sm:h-14 sm:w-10"
-                            loading="lazy"
-                          />
-                          <span className="truncate">{m.title}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-zinc-400">{m.releaseYear}</td>
-                      <td className="max-w-[220px] px-6 py-4 text-zinc-400">
-                        <span className="line-clamp-2">{m.genres?.join(", ") || "—"}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={cn(
-                            "rounded-lg border px-2 py-1 text-[10px] font-black uppercase",
-                            m.pricingType === "FREE" && "border-emerald-500/30 text-emerald-400",
-                            m.pricingType === "PREMIUM" && "border-amber-500/30 text-amber-400",
-                            m.pricingType === "RENTAL" && "border-sky-500/30 text-sky-400"
-                          )}
-                        >
+            <>
+              <div className="grid gap-3 p-4 sm:p-6 lg:hidden">
+                {paginatedMovies.map((m: Movie) => (
+                  <article key={m.id} className="rounded-2xl border border-border bg-background/70 p-3 shadow-sm dark:border-primary/20 dark:bg-white/[0.02]">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <img
+                        src={
+                          m.posterUrl ||
+                          "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2000"
+                        }
+                        alt={m.title}
+                        className="h-20 w-14 shrink-0 rounded-lg border border-border bg-muted object-cover dark:border-primary/20"
+                        loading="lazy"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <h2 className="line-clamp-2 font-semibold leading-snug text-foreground">{m.title}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">{m.releaseYear}</p>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                          {m.genres?.join(", ") || "No genres listed"}
+                        </p>
+                        <span className={cn("mt-2", pricingBadgeClass(m.pricingType))}>
                           {m.pricingType}
                         </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex justify-end gap-2">
-                          <Link href={`/dashboard/admin/movies/${m.id}/edit`}>
-                            <Button type="button" variant="outline" size="sm" className="rounded-xl border-white/15">
-                              <Pencil className="mr-1 h-3.5 w-3.5" />
-                              Edit
-                            </Button>
-                          </Link>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="rounded-xl border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
-                            onClick={() => setDeleteId(m.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            <Trash2 className="mr-1 h-3.5 w-3.5" />
-                            Delete
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="flex items-center justify-end gap-3 border-t border-white/10 px-6 py-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl border-white/15"
-                  disabled={safeCurrentPage === 1}
-                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                >
-                  Prev
-                </Button>
-                <span className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
-                  Page {safeCurrentPage} of {totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl border-white/15"
-                  disabled={safeCurrentPage === totalPages}
-                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                >
-                  Next
-                </Button>
+                      </div>
+                    </div>
+                    <div className="mt-3 flex gap-2 border-t border-border pt-3 dark:border-primary/15">
+                      <Link href={`/dashboard/admin/movies/${m.id}/edit`} className="flex-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-primary/20"
+                        >
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Edit
+                        </Button>
+                      </Link>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="flex-1 rounded-xl border-rose-500/30 bg-rose-500/5 text-rose-600 hover:bg-rose-500/10 hover:text-rose-600 dark:text-rose-300 dark:hover:text-rose-300"
+                        onClick={() => setDeleteId(m.id)}
+                        disabled={deleteMutation.isPending}
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </Button>
+                    </div>
+                  </article>
+                ))}
               </div>
-            </div>
+
+              <div className="hidden lg:block">
+                <div className="mx-4 mb-2 overflow-hidden rounded-2xl border border-border bg-background/40 shadow-sm dark:border-rose-500/25 dark:bg-black/20 sm:mx-6">
+                  <table className="w-full table-fixed text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/50 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground dark:border-rose-500/20 dark:bg-white/[0.035]">
+                        <th className="w-[30%] px-5 py-4">Title</th>
+                        <th className="w-[10%] px-3 py-4">Year</th>
+                        <th className="w-[25%] px-3 py-4">Genres</th>
+                        <th className="w-[14%] px-3 py-4">Pricing</th>
+                        <th className="w-[21%] px-5 py-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/80 dark:divide-rose-500/10">
+                      {paginatedMovies.map((m: Movie) => (
+                        <tr
+                          key={m.id}
+                          className="transition-colors hover:bg-primary/[0.025] dark:hover:bg-rose-500/[0.035]"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <img
+                                src={
+                                  m.posterUrl ||
+                                  "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=2000"
+                                }
+                                alt={m.title}
+                                className="h-12 w-9 shrink-0 rounded-lg border border-border bg-muted object-cover shadow-sm dark:border-rose-500/20"
+                                loading="lazy"
+                              />
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-foreground" title={m.title}>
+                                  {m.title}
+                                </p>
+                                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                                  {m.mediaType === "SERIES" ? "Series" : "Movie"}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3.5 font-medium tabular-nums text-muted-foreground">
+                            {m.releaseYear}
+                          </td>
+                          <td className="px-3 py-3.5">
+                            {m.genres?.length ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {m.genres.slice(0, 2).map((genre) => (
+                                  <span
+                                    key={genre}
+                                    className="max-w-[7rem] truncate rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]"
+                                  >
+                                    {genre}
+                                  </span>
+                                ))}
+                                {m.genres.length > 2 && (
+                                  <span className="rounded-md bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground dark:bg-white/[0.03]">
+                                    +{m.genres.length - 2}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-3.5">
+                            <span className={pricingBadgeClass(m.pricingType)}>{m.pricingType}</span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex justify-end gap-2">
+                              <Link href={`/dashboard/admin/movies/${m.id}/edit`}>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  aria-label={`Edit ${m.title}`}
+                                  title="Edit movie"
+                                  className="h-9 w-9 rounded-xl border-border bg-card text-foreground shadow-sm hover:border-primary/30 hover:bg-muted hover:text-foreground dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-rose-500/30"
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                              </Link>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                aria-label={`Delete ${m.title}`}
+                                title="Delete movie"
+                                className="h-9 w-9 rounded-xl border-rose-500/25 bg-rose-500/[0.04] text-rose-600 shadow-sm hover:bg-rose-500/10 hover:text-rose-600 dark:border-rose-500/25 dark:text-rose-300 dark:hover:text-rose-300"
+                                onClick={() => setDeleteId(m.id)}
+                                disabled={deleteMutation.isPending}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 border-t border-border px-4 py-4 dark:border-primary/20 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <p className="text-xs text-muted-foreground">
+                  Showing{" "}
+                  <span className="font-medium text-foreground">
+                    {start + 1}–{end}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-medium text-foreground">{movies.length}</span> titles
+                </p>
+                <div className="flex items-center justify-between gap-3 sm:justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-primary/20"
+                    disabled={safeCurrentPage === 1}
+                    onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                  >
+                    Previous
+                  </Button>
+                  <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">
+                    Page {safeCurrentPage} of {totalPages}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-xl border-border bg-card text-foreground hover:bg-muted hover:text-foreground dark:border-primary/20"
+                    disabled={safeCurrentPage === totalPages}
+                    onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Film, UploadCloud } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { MovieForm } from "@/components/admin/MovieForm";
 import { PageSkeleton } from "@/components/shared/AppSkeletons";
@@ -22,26 +24,55 @@ export default function AdminCreateMoviePage() {
   if (user?.role !== "ADMIN") return null;
 
   return (
-    <div className="relative mx-auto w-full max-w-4xl space-y-8 animate-in fade-in duration-500">
-      <div className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full bg-primary/10 blur-[100px]" aria-hidden />
-      <div className="relative">
-        <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-amber-500">Admin · Catalog upload</p>
-        <h1 className="text-3xl font-black tracking-tighter text-white md:text-4xl lg:text-5xl">
-          Upload a movie or series
-        </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-zinc-400">
-          Add titles directly to the catalog — same API as Postman. Paste poster, backdrop, trailer, and streaming URLs
-          (e.g. from Cloudinary).
-        </p>
-        <p className="mt-2 text-sm font-medium text-zinc-500">
-          <span className="text-amber-500/90">Admin only</span> · multipart + validation match the server.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl space-y-6 font-sans animate-in fade-in duration-500 sm:space-y-8">
+      <Link
+        href="/dashboard/admin/movies"
+        className="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to movie library
+      </Link>
 
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-gradient-to-br from-zinc-900/80 via-[#0c0c0c] to-black p-6 shadow-[0_32px_64px_-24px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.05)] ring-1 ring-white/[0.04] md:rounded-[2rem] md:p-10">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-        <MovieForm mode="create" />
-      </div>
+      <header className="flex flex-col gap-5 border-b border-border pb-6 dark:border-rose-500/30 sm:flex-row sm:items-end sm:justify-between sm:pb-8">
+        <div className="min-w-0">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-primary dark:border-rose-500/25 dark:bg-rose-500/10">
+            <Film className="h-3.5 w-3.5" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em]">Admin · Catalog</span>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+            Upload a movie or series
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Create a new catalog entry with its details, availability, and media links.
+          </p>
+        </div>
+        <div className="flex w-fit items-center gap-2 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-medium text-muted-foreground shadow-sm dark:border-rose-500/20 dark:bg-white/[0.03]">
+          <UploadCloud className="h-4 w-4 text-primary" />
+          Admin upload
+        </div>
+      </header>
+
+      <section className="dashboard-themed-card overflow-hidden rounded-3xl border border-rose-500/10 ring-1 ring-rose-500/10 shadow-[0_12px_32px_rgba(15,23,42,0.06)] dark:border-rose-500/30 dark:ring-rose-400/20 dark:shadow-[0_0_28px_rgba(229,9,20,0.16),0_24px_48px_rgba(0,0,0,0.35)]">
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-4 dark:border-rose-500/20 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex items-start gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-primary/15 bg-primary/5 text-primary dark:border-rose-500/25 dark:bg-rose-500/10">
+              <Film className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-semibold text-foreground">New catalog entry</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                Add the title information and choose how it is presented.
+              </p>
+            </div>
+          </div>
+          <span className="w-fit rounded-full border border-border bg-background/70 px-3 py-1 text-xs text-muted-foreground dark:border-rose-500/20 dark:bg-white/[0.03]">
+            Required fields are validated
+          </span>
+        </div>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <MovieForm mode="create" />
+        </div>
+      </section>
     </div>
   );
 }

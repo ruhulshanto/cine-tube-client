@@ -1,5 +1,5 @@
 import { httpClient } from "@/lib/axios/httpClient";
-import type { AdminPaymentRow } from "@/types/payment.types";
+import type { AdminPaymentRow, UserPaymentHistoryRow } from "@/types/payment.types";
 import type { ApiResponse } from "@/types/api.types";
 
 /**
@@ -49,7 +49,7 @@ export const checkMovieAccess = async (movieId: string) => {
  * Fetch user's payment history (subscriptions or purchases).
  */
 export const getMyPaymentHistory = async (params?: Record<string, string>) => {
-  return httpClient.get<any>("/payments/my", { params });
+  return httpClient.get<UserPaymentHistoryRow[]>("/payments/my", { params });
 };
 
 /** Admin: all transactions with pagination + revenue summary in meta */
