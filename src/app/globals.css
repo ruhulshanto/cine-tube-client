@@ -79,6 +79,14 @@
 }
 
 @layer utilities {
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   .glass-card {
     @apply bg-white/5 backdrop-blur-xl border border-white/5;
     box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.5);
@@ -499,4 +507,47 @@ html.light [data-dashboard-sidebar] [data-dashboard-link][data-dashboard-active=
 html.light [data-dashboard-sidebar] [data-dashboard-link][data-dashboard-active="true"] svg {
   color: #e50914 !important;
   filter: none !important;
+}
+
+.top-ten-watchlist-button:not([class~="border-primary/40"]),
+.top-rated-watchlist-button:not([class~="border-primary/40"]) {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.top-ten-watchlist-button:not([class~="border-primary/40"]):hover,
+.top-rated-watchlist-button:not([class~="border-primary/40"]):hover {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: rgb(229 9 20 / 55%) !important;
+  box-shadow: 0 0 0 3px rgb(229 9 20 / 14%), 0 8px 22px rgb(229 9 20 / 28%);
+  transform: translateY(-2px) scale(1.08);
+}
+
+.top-ten-watchlist-button:not([class~="border-primary/40"]) svg,
+.top-rated-watchlist-button:not([class~="border-primary/40"]) svg {
+  transition: transform 200ms ease;
+}
+
+.top-ten-watchlist-button:not([class~="border-primary/40"]):hover svg,
+.top-rated-watchlist-button:not([class~="border-primary/40"]):hover svg {
+  transform: rotate(-10deg) scale(1.12);
+}
+
+html.light .top-ten-watchlist-button[class~="border-primary/40"],
+html.light .top-rated-watchlist-button[class~="border-primary/40"] {
+  border-color: rgb(229 9 20 / 40%) !important;
+  background-color: rgb(229 9 20 / 20%) !important;
+  color: #e50914 !important;
+}
+
+html.light .top-ten-watchlist-button[class~="border-primary/40"]:hover,
+html.light .top-rated-watchlist-button[class~="border-primary/40"]:hover {
+  background-color: rgb(229 9 20 / 30%) !important;
+  color: #e50914 !important;
+}
+
+html.light [data-theme-cinematic] [data-ranked-movie-info] {
+  background-color: #0b0b0b;
 }

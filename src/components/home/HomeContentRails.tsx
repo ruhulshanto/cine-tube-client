@@ -125,7 +125,7 @@ export function HomeContentRails({
         description="Strong, reliable titles chosen for a smoother browse."
         movies={confidencePicks}
         isLoading={topRatedLoading}
-        variant="compact"
+        variant="ranked"
       />
 
       <CuratedShelf
@@ -188,8 +188,10 @@ function RailHeader({
 
 function ScrollControls({
   targetRef,
+  placement = "header",
 }: {
   targetRef: React.RefObject<HTMLDivElement | null>;
+  placement?: "header" | "overlay";
 }) {
   function scrollBy(direction: "left" | "right") {
     targetRef.current?.scrollBy({
@@ -199,11 +201,23 @@ function ScrollControls({
   }
 
   return (
-    <div className="hidden items-center gap-2 md:flex">
+    <div
+      data-theme-cinematic={placement === "overlay" ? "true" : undefined}
+      className={cn(
+        placement === "header"
+          ? "hidden items-center gap-2 md:flex"
+          : "pointer-events-none absolute inset-0 z-30 flex items-center justify-between px-2 md:px-4",
+      )}
+    >
       <button
         type="button"
         onClick={() => scrollBy("left")}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 backdrop-blur-xl transition hover:border-primary/40 hover:bg-primary/15 hover:text-white"
+        className={cn(
+          "inline-flex items-center justify-center rounded-full backdrop-blur-xl transition",
+          placement === "header"
+            ? "h-10 w-10 border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-primary/40 hover:bg-primary/15 hover:text-white"
+            : "pointer-events-auto h-9 w-9 border border-white/40 bg-black/80 text-white shadow-lg hover:border-white/70 hover:bg-black md:h-10 md:w-10",
+        )}
         aria-label="Scroll left"
       >
         <ChevronLeft className="h-4 w-4" />
@@ -211,7 +225,12 @@ function ScrollControls({
       <button
         type="button"
         onClick={() => scrollBy("right")}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 backdrop-blur-xl transition hover:border-primary/40 hover:bg-primary/15 hover:text-white"
+        className={cn(
+          "inline-flex items-center justify-center rounded-full backdrop-blur-xl transition",
+          placement === "header"
+            ? "h-10 w-10 border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-primary/40 hover:bg-primary/15 hover:text-white"
+            : "pointer-events-auto h-9 w-9 border border-white/40 bg-black/80 text-white shadow-lg hover:border-white/70 hover:bg-black md:h-10 md:w-10",
+        )}
         aria-label="Scroll right"
       >
         <ChevronRight className="h-4 w-4" />
@@ -240,7 +259,7 @@ function RankedTrendingRail({
   const watchlist = watchlistResponse?.data || [];
 
   return (
-    <section className="space-y-10 py-32 relative">
+    <section className="relative space-y-10 py-32">
       {/* Cinematic Header Glow */}
       <div className="absolute top-0 left-0 h-[400px] w-[600px] -z-10 bg-[radial-gradient(circle_at_20%_30%,rgba(229,9,20,0.12),transparent_70%)] blur-3xl opacity-60" />
       
@@ -257,13 +276,12 @@ function RankedTrendingRail({
             The most popular titles on CineTube, ranked for easy browsing.
           </p>
         </div>
-        <ScrollControls targetRef={scrollerRef} />
       </div>
 
       <div className="relative">
         <div
           ref={scrollerRef}
-          className="flex snap-x gap-8 overflow-x-auto px-6 pb-12 pt-2 scrollbar-hide md:px-12 lg:px-20"
+          className="flex snap-x gap-8 overflow-x-auto px-14 pb-12 pt-2 scrollbar-hide md:px-16 lg:px-20"
         >
           {isLoading
             ? Array.from({ length: 6 }).map((_, index) => (
@@ -288,6 +306,7 @@ function RankedTrendingRail({
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0b0b0b] to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0b0b0b] to-transparent" />
+        <ScrollControls targetRef={scrollerRef} placement="overlay" />
       </div>
     </section>
   );
@@ -296,16 +315,21 @@ function RankedTrendingRail({
 function RankedMovieCard({ 
   movie, 
   rank, 
-  isInWatchlist 
+  isInWatchlist,
+  watchlistClassName = "top-ten-watchlist-button",
 }: { 
   movie: Movie; 
   rank: number;
   isInWatchlist?: boolean;
+  watchlistClassName?: string;
 }) {
   const isMedal = rank <= 3;
 
   return (
-    <div className="group relative flex min-w-[340px] snap-start flex-col gap-0 md:min-w-[380px]">
+    <div
+      data-theme-cinematic
+      className="group relative flex min-w-[340px] snap-start flex-col gap-0 md:min-w-[380px]"
+    >
       {/* Large Background Rank */}
       <span
         className={cn(
@@ -322,13 +346,12 @@ function RankedMovieCard({
       {/* Poster Card */}
       <Link href={`/movies/${movie.id}`} className={cn("relative z-10 block", interactiveCardClass)}>
         <motion.div
-          data-theme-cinematic
           whileHover={{ y: -5 }}
           transition={{ type: "spring", stiffness: 300, damping: 28 }}
           className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.02] ring-1 ring-white/5 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.8)] transition-all duration-500 group-hover:border-white/20 group-hover:shadow-[0_32px_60px_-12px_rgba(229,9,20,0.15)]"
         >
           {/* Poster Image */}
-          <div className="relative aspect-[16/10] overflow-hidden">
+          <div className="relative aspect-[3/2] overflow-hidden">
             <img
               src={backdrop(movie) || poster(movie)}
               alt={movie.title}
@@ -342,7 +365,7 @@ function RankedMovieCard({
             <div className="absolute left-4 top-4 flex items-center gap-2">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-widest backdrop-blur-md",
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] backdrop-blur-md",
                   isMedal
                     ? "border border-primary/40 bg-primary/20 text-primary shadow-[0_0_12px_rgba(229,9,20,0.3)]"
                     : "border border-white/10 bg-black/50 text-white/70"
@@ -352,7 +375,7 @@ function RankedMovieCard({
                 #{rank}
               </span>
               {isMedal && (
-                <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-amber-400 backdrop-blur-md">
+                <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-300 backdrop-blur-md">
                   Top Pick
                 </span>
               )}
@@ -360,7 +383,7 @@ function RankedMovieCard({
 
             {/* Watchlist badge — always visible if saved */}
             {isInWatchlist && (
-              <div className="absolute right-4 top-4 z-20 flex items-center gap-1 rounded-full border border-primary/40 bg-primary/20 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-primary backdrop-blur-md shadow-[0_0_14px_rgba(229,9,20,0.35)]">
+              <div className="absolute right-4 top-4 z-20 flex items-center gap-1 rounded-full border border-primary/40 bg-primary/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary backdrop-blur-md shadow-[0_0_14px_rgba(229,9,20,0.35)]">
                 <CheckCircle2 className="h-3 w-3" />
                 Saved
               </div>
@@ -375,22 +398,22 @@ function RankedMovieCard({
           </div>
 
           {/* Info Strip */}
-          <div className="space-y-3 p-5">
+          <div data-ranked-movie-info className="space-y-3 p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-1 text-lg font-black leading-tight tracking-tight text-white">
+                <p className="min-h-12 line-clamp-2 text-lg font-bold leading-snug tracking-tight text-white">
                   {movie.title}
                 </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-zinc-500">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-zinc-300">
                   <span>{movie.releaseYear}</span>
-                  <span className="h-1 w-1 rounded-full bg-zinc-700" />
+                  <span className="h-1 w-1 rounded-full bg-zinc-500" />
                   <span className="inline-flex items-center gap-1">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                     {movie.averageRating?.toFixed(1) ?? "New"}
                   </span>
                   {movie.duration && (
                     <>
-                      <span className="h-1 w-1 rounded-full bg-zinc-700" />
+                      <span className="h-1 w-1 rounded-full bg-zinc-500" />
                       <span>{movie.duration}m</span>
                     </>
                   )}
@@ -399,7 +422,7 @@ function RankedMovieCard({
               <WatchlistButton
                 movieId={movie.id}
                 variant="minimal"
-                className="shrink-0"
+                className={cn(watchlistClassName, "shrink-0")}
               />
             </div>
 
@@ -409,7 +432,7 @@ function RankedMovieCard({
                 {movie.genres.slice(0, 3).map((g) => (
                   <span
                     key={g}
-                    className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-zinc-500"
+                    className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-wide text-zinc-200"
                   >
                     {g}
                   </span>
@@ -545,33 +568,89 @@ function CuratedShelf({
   description: string;
   movies: Movie[];
   isLoading?: boolean;
-  variant: "compact" | "poster";
+  variant: "compact" | "poster" | "ranked";
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const { user, isLoading: authLoading } = useAuth();
+
+  const { data: watchlistResponse } = useQuery({
+    queryKey: ["watchlist"],
+    queryFn: getWatchlist,
+    enabled: variant === "ranked" && !!user && !authLoading,
+  });
+  const watchlist = watchlistResponse?.data || [];
 
   return (
-    <section className="space-y-6">
-      <RailHeader
-        eyebrow={eyebrow}
-        title={title}
-        description={description}
-        action={<ScrollControls targetRef={scrollerRef} />}
-      />
+    <section
+      className={cn(
+        variant === "ranked"
+          ? "relative space-y-10 py-32"
+          : "space-y-6",
+      )}
+    >
+      {variant === "ranked" && (
+        <div className="absolute left-0 top-0 -z-10 h-[400px] w-[600px] bg-[radial-gradient(circle_at_20%_30%,rgba(229,9,20,0.12),transparent_70%)] opacity-60 blur-3xl" />
+      )}
+
+      {variant === "ranked" ? (
+        <div className="container mx-auto flex items-end justify-between gap-5 px-6 md:px-12 lg:px-20">
+          <div className="max-w-3xl space-y-3">
+            <p className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.4em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_12px_#e50914]" />
+              {eyebrow}
+            </p>
+            <h2
+              style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+              className="text-5xl font-normal leading-none tracking-wider text-white md:text-7xl uppercase"
+            >
+              Top <span className="text-primary">rated</span>
+            </h2>
+            <p className="max-w-2xl text-base leading-7 text-zinc-500">
+              {description}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <RailHeader
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+          action={<ScrollControls targetRef={scrollerRef} />}
+        />
+      )}
 
       <div className="relative">
         <div
           ref={scrollerRef}
           className={cn(
-            "flex snap-x overflow-x-auto px-6 pb-8 scrollbar-hide md:px-12 lg:px-20",
-            variant === "compact" ? "gap-4" : "gap-5",
+            "flex snap-x overflow-x-auto scrollbar-hide",
+            variant === "ranked"
+              ? "gap-8 px-14 pb-12 pt-2 md:px-16 lg:px-20"
+              : "px-6 pb-8 md:px-12 lg:px-20",
+            variant === "compact" && "gap-4",
+            variant === "poster" && "gap-5",
           )}
         >
           {isLoading
             ? Array.from({ length: 8 }).map((_, index) => (
                 <ShelfCardSkeleton key={index} variant={variant} />
               ))
-            : movies.map((movie, index) =>
-                variant === "compact" ? (
+            : movies.map((movie, index) => {
+                if (variant === "ranked") {
+                  return (
+                    <RankedMovieCard
+                      key={movie.id}
+                      movie={movie}
+                      rank={index + 1}
+                      watchlistClassName="top-rated-watchlist-button"
+                      isInWatchlist={watchlist.some(
+                        (item: any) => item.movie?.id === movie.id,
+                      )}
+                    />
+                  );
+                }
+
+                return variant === "compact" ? (
                   <CompactSignalCard
                     key={movie.id}
                     movie={movie}
@@ -579,12 +658,25 @@ function CuratedShelf({
                   />
                 ) : (
                   <PosterShelfCard key={movie.id} movie={movie} index={index} />
-                ),
-              )}
+                );
+              })}
           <div className="min-w-8" />
         </div>
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0b0b0b] to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#0b0b0b] to-transparent" />
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#0b0b0b] to-transparent",
+            variant === "ranked" ? "w-24" : "w-16",
+          )}
+        />
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 bg-gradient-to-l from-[#0b0b0b] to-transparent",
+            variant === "ranked" ? "w-24" : "w-20",
+          )}
+        />
+        {variant === "ranked" && (
+          <ScrollControls targetRef={scrollerRef} placement="overlay" />
+        )}
       </div>
     </section>
   );
@@ -803,7 +895,23 @@ function RankedCardSkeleton() {
   );
 }
 
-function ShelfCardSkeleton({ variant }: { variant: "compact" | "poster" }) {
+function ShelfCardSkeleton({
+  variant,
+}: {
+  variant: "compact" | "poster" | "ranked";
+}) {
+  if (variant === "ranked") {
+    return (
+      <div className="min-w-[340px] snap-start space-y-3 md:min-w-[380px]">
+        <Skeleton className="aspect-[3/2] w-full rounded-[1.5rem] bg-white/5" />
+        <div className="space-y-2 p-1">
+          <Skeleton className="h-5 w-3/4 rounded bg-white/10" />
+          <Skeleton className="h-4 w-1/2 rounded bg-white/5" />
+        </div>
+      </div>
+    );
+  }
+
   if (variant === "compact") {
     return (
       <div className="flex min-w-[300px] gap-4 rounded-[1.5rem] border border-white/10 bg-white/[0.035] p-3 md:min-w-[380px]">
