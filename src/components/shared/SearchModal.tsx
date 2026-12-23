@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Search as SearchIcon, X, Loader2 } from "lucide-react";
 import { searchMovies } from "@/services/movie.services";
+import { moviePath } from "@/lib/moviePath";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Movie } from "@/types/movie.types";
 
@@ -170,7 +171,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3, delay: idx * 0.02 }}
                   >
-                    <Link href={`/movies/${movie.id}`} onClick={handleClose}>
+                    <Link href={moviePath(movie)} onClick={handleClose}>
                       <div data-theme-cinematic className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-lg transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:shadow-2xl">
                         {movie.posterUrl ? (
                           <img

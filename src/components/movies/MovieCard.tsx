@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { motion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { moviePath } from "@/lib/moviePath";
 import { useUserAccess } from "@/hooks/useUserAccess";
 
 const cardVariants: Variants = {
@@ -67,7 +68,7 @@ export function MovieCard({
   }
 
   return (
-    <Link href={movie.id ? `/movies/${movie.id}` : "#"}>
+    <Link href={movie.id ? moviePath(movie) : "#"}>
       <motion.div 
         data-theme-cinematic
         initial="rest"

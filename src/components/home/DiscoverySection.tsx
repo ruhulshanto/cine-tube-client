@@ -29,6 +29,7 @@ import {
   Gem
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { moviePath } from "@/lib/moviePath";
 import {
   Select,
   SelectContent,
@@ -555,7 +556,7 @@ function SuggestionDropdown({
             <div className="grid gap-3 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
               {topSuggestion ? (
                 <Link
-                  href={`/movies/${topSuggestion.id}`}
+                  href={moviePath(topSuggestion)}
                   data-theme-cinematic
                   className="group relative min-h-48 overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/[0.04]"
                 >
@@ -592,7 +593,7 @@ function SuggestionDropdown({
                 {remainingSuggestions.map((movie) => (
                   <Link
                     key={movie.id}
-                    href={`/movies/${movie.id}`}
+                    href={moviePath(movie)}
                     className="group flex items-center gap-3 rounded-2xl border border-transparent bg-white/[0.03] p-2 transition hover:border-primary/30 hover:bg-white/[0.07]"
                   >
                     <img
@@ -648,7 +649,7 @@ function SuggestionDropdown({
                 {previewMovies.slice(0, 3).map((movie) => (
                   <Link
                     key={movie.id}
-                    href={`/movies/${movie.id}`}
+                    href={moviePath(movie)}
                     data-theme-cinematic
                     className="group relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]"
                   >
@@ -949,7 +950,7 @@ function LiveTrendingPanel({
 
         {leadMovie ? (
           <Link
-            href={`/movies/${leadMovie.id}`}
+            href={moviePath(leadMovie)}
             className="group block overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/30 transition hover:border-primary/30"
           >
             <div className="relative aspect-video overflow-hidden">
@@ -998,7 +999,7 @@ function LiveTrendingPanel({
               {movies.slice(1, 4).map((movie, index) => (
                 <Link
                   key={movie.id}
-                  href={`/movies/${movie.id}`}
+                  href={moviePath(movie)}
                   className="group flex items-center gap-3 rounded-2xl border border-white/5 bg-black/20 p-2 transition hover:border-primary/30 hover:bg-white/[0.06]"
                 >
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/5 text-xs font-black text-zinc-500 group-hover:text-primary">

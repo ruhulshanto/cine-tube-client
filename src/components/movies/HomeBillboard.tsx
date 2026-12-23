@@ -7,6 +7,7 @@ import { Play, Info, Star, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { moviePath } from "@/lib/moviePath";
 
 export function HomeBillboard({ movie }: { movie: Movie }) {
   const [isMuted, setIsMuted] = useState(true);
@@ -134,7 +135,7 @@ export function HomeBillboard({ movie }: { movie: Movie }) {
           {/* SaaS-Style Clean Actions */}
           <div className="flex items-center gap-4 pt-4">
             <Link
-              href={movie.id ? `/movies/${movie.id}` : "#"}
+              href={movie.id ? moviePath(movie) : "#"}
               prefetch={!!movie.id}
             >
               <Button
@@ -147,7 +148,7 @@ export function HomeBillboard({ movie }: { movie: Movie }) {
               </Button>
             </Link>
             <Link
-              href={movie.id ? `/movies/${movie.id}` : "#"}
+              href={movie.id ? moviePath(movie) : "#"}
               prefetch={!!movie.id}
             >
               <Button

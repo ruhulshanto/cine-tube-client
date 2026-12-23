@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Search as SearchIcon, X, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { searchMovies } from "@/services/movie.services";
+import { moviePath } from "@/lib/moviePath";
 import { useDebounce } from "@/hooks/useDebounce";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
@@ -83,8 +84,8 @@ export function SearchWithSuggestions({
     }
   };
 
-  const handleResultClick = (movieId: string) => {
-    router.push(`/movies/${movieId}`);
+  const handleResultClick = (movie: Movie) => {
+    router.push(moviePath(movie));
     setShowResults(false);
     setSearchTerm("");
   };
@@ -149,7 +150,7 @@ export function SearchWithSuggestions({
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.2, delay: idx * 0.05 }}
-                      onClick={() => handleResultClick(movie.id)}
+                      onClick={() => handleResultClick(movie)}
                       className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-white/5 transition-all hover:scale-105 hover:border-primary/50"
                     >
                       {movie.posterUrl ? (

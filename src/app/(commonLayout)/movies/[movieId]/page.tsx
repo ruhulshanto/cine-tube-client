@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getMovieDetails } from "@/services/movie.services";
+import { getMovieBySlug, getMovieDetails } from "@/services/movie.services";
 import { getMovieReviews, postReview } from "@/services/interaction.services";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { PageSkeleton } from "@/components/shared/AppSkeletons";
@@ -15,28 +15,44 @@ import { ADMIN_PENDING_REVIEW_COUNT_QUERY_KEY } from "@/hooks/useAdminPendingRev
 import { cn } from "@/lib/utils";
 import { filterReviewsForDisplay } from "@/lib/reviewVisibility";
 import { useAuth } from "@/context/AuthContext";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function MovieDetailsPage() {
-  const { movieId } = useParams<{ movieId: string }>();
+  const { movieId: movieIdentifier } = useParams<{ movieId: string }>();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [reviewFormVersion, setReviewFormVersion] = useState(0);
+  const isLegacyMovieId = /^c[a-z0-9]{24}$/i.test(movieIdentifier);
 
   const { data: movieResponse, isLoading: movieLoading } = useQuery({
-    queryKey: ["movie", movieId],
-    queryFn: () => getMovieDetails(movieId),
-    enabled: !!movieId && movieId !== "undefined",
+    queryKey: ["movie", movieIdentifier],
+    queryFn: () =>
+      isLegacyMovieId
+        ? getMovieDetails(movieIdentifier)
+        : getMovieBySlug(movieIdentifier),
+    enabled: !!movieIdentifier && movieIdentifier !== "undefined",
   });
+
+  const movie = movieResponse?.data;
+  const movieId = movie?.id ?? "";
+
+  useEffect(() => {
+    if (!isLegacyMovieId || !movie?.slug) return;
+
+    router.replace(
+      `/movies/${encodeURIComponent(movie.slug)}${window.location.search}${window.location.hash}`,
+    );
+  }, [isLegacyMovieId, movie?.slug, router]);
 
   const { data: reviewsResponse, isLoading: reviewsLoading } = useQuery({
     queryKey: ["reviews", movieId],
     queryFn: () => getMovieReviews(movieId),
-    enabled: !!movieId && movieId !== "undefined",
+    enabled: !!movieId,
   });
 
   const { mutate: mutateReview, isPending: isReviewing } = useMutation({
-    mutationFn: (data: Parameters<typeof postReview>[1]) => postReview(movieId as string, data),
+    mutationFn: (data: Parameters<typeof postReview>[1]) => postReview(movieId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reviews", movieId] });
       queryClient.invalidateQueries({ queryKey: ADMIN_PENDING_REVIEW_COUNT_QUERY_KEY });
@@ -61,7 +77,6 @@ export default function MovieDetailsPage() {
     });
   };
 
-  const movie = movieResponse?.data;
   const reviews = reviewsResponse?.data || [];
   const visibleReviewCount = useMemo(
     () => filterReviewsForDisplay(reviews, user).length,
@@ -70,7 +85,7 @@ export default function MovieDetailsPage() {
 
   // ✅ New Review Permission Check Logic
   // Only check if user is logged in and movie is NOT free
-  const { hasAccess } = useMovieAccess(movieId as string, movie?.pricingType || "");
+  const { hasAccess } = useMovieAccess(movieId, movie?.pricingType || "");
 
   if (movieLoading) return <PageSkeleton variant="detail" />;
   if (!movie) return <div className="text-center py-20 text-zinc-400">Movie not found</div>;
@@ -81,14 +96,22 @@ export default function MovieDetailsPage() {
 
       <div className="container mx-auto px-6 md:px-12 lg:px-20 -translate-y-4 relative z-30">
          <Tabs defaultValue="reviews" className="w-full">
-            <TabsList className="h-16 p-1.5 glass-morphism rounded-3xl border-white/5 mb-16 inline-flex shadow-2xl">
-                <TabsTrigger value="details" className="h-full rounded-2xl px-12 text-sm font-black uppercase tracking-widest data-[state=active]:bg-[#e50914] data-[state=active]:text-white transition-all duration-500">Overview</TabsTrigger>
-                <TabsTrigger value="reviews" className="h-full rounded-2xl px-12 text-sm font-black uppercase tracking-widest data-[state=active]:bg-[#e50914] data-[state=active]:text-white transition-all duration-500">
+            <TabsList
+              data-theme-cinematic
+              data-movie-detail-tabs
+              className="mb-12 inline-flex h-16 rounded-3xl border border-white/10 p-1.5 glass-morphism shadow-2xl sm:mb-16"
+            >
+                <TabsTrigger data-movie-detail-tab value="details" className="h-full rounded-2xl px-8 text-sm font-black uppercase tracking-widest data-[state=active]:bg-[#e50914] data-[state=active]:text-white transition-all duration-500 sm:px-12">Overview</TabsTrigger>
+                <TabsTrigger data-movie-detail-tab value="reviews" className="h-full rounded-2xl px-8 text-sm font-black uppercase tracking-widest data-[state=active]:bg-[#e50914] data-[state=active]:text-white transition-all duration-500 sm:px-12">
                   Reviews <span className={cn("ml-3 px-2.5 py-0.5 rounded-full text-[10px] bg-black/40 border border-white/10")}>{visibleReviewCount}</span>
                 </TabsTrigger>
             </TabsList>
             
-            <TabsContent value="details" className="pt-4 focus-visible:outline-none">
+            <TabsContent
+              data-movie-detail-surface
+              value="details"
+              className="rounded-[2rem] border p-5 pt-6 focus-visible:outline-none sm:p-8"
+            >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
                 {/* Main Story Column */}
                 <div className="lg:col-span-7 space-y-12">
@@ -102,7 +125,7 @@ export default function MovieDetailsPage() {
 
                 {/* Sidebar Info Column */}
                 <div className="lg:col-span-5 space-y-8">
-                   <div className="p-8 rounded-[2.5rem] glass-morphism border-white/10 space-y-8 shadow-2xl">
+                   <div data-movie-detail-surface className="space-y-8 rounded-[2.5rem] border border-white/10 p-6 glass-morphism shadow-2xl sm:p-8">
                       <h3 className="text-2xl font-black text-white uppercase tracking-tight">Production Intel</h3>
                       
                       <div className="space-y-6">
@@ -111,7 +134,7 @@ export default function MovieDetailsPage() {
                            <span className="text-2xl font-bold text-zinc-100 line-clamp-1">{movie.director}</span>
                         </div>
 
-                        <div className="h-[1px] bg-gradient-to-r from-white/10 to-transparent" />
+                        <div data-movie-detail-divider className="h-[1px] bg-gradient-to-r from-white/10 to-transparent" />
 
                         <div className="group/item">
                            <span className="text-[10px] font-black uppercase tracking-widest text-[#e50914] block mb-3 transition-transform group-hover/item:translate-x-1">Leading Cast</span>
@@ -124,7 +147,7 @@ export default function MovieDetailsPage() {
                            </div>
                         </div>
 
-                        <div className="h-[1px] bg-gradient-to-r from-white/10 to-transparent" />
+                        <div data-movie-detail-divider className="h-[1px] bg-gradient-to-r from-white/10 to-transparent" />
 
                         <div className="grid grid-cols-2 gap-6">
                            <div>

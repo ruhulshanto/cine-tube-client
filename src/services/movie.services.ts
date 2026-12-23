@@ -9,6 +9,10 @@ export const getMovieDetails = async (id: string) => {
   return httpClient.get<Movie>(`movies/${id}`);
 };
 
+export const getMovieBySlug = async (slug: string) => {
+  return httpClient.get<Movie>(`movies/slug/${encodeURIComponent(slug)}`);
+};
+
 export const updateMovie = async (id: string, data: Partial<Movie>) => {
   return httpClient.patch<Movie>(`movies/${id}`, data);
 };

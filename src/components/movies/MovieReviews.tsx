@@ -358,10 +358,10 @@ export function MovieReviews({
           : null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-start">
+    <div data-movie-detail-reviews className="grid grid-cols-1 items-start gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-12">
       {/* Write Review Section - Fixed on Desktop */}
       <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-32">
-        <div className="p-5 sm:p-8 rounded-[1.5rem] sm:rounded-[2rem] glass-morphism border-white/10 shadow-2xl space-y-6 relative overflow-hidden group">
+        <div data-movie-detail-surface className="relative space-y-6 overflow-hidden rounded-[1.5rem] border border-white/10 p-5 shadow-2xl glass-morphism group sm:rounded-[2rem] sm:p-8">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <MessageSquare className="w-24 h-24 text-white" />
           </div>
@@ -395,6 +395,7 @@ export function MovieReviews({
             <div className="space-y-3 group/field relative">
                 <label className="text-xs font-black uppercase tracking-widest text-zinc-500 transition-colors group-focus-within/field:text-primary">Thoughts</label>
                 <Textarea
+                  data-movie-detail-field
                   placeholder={hasAccess ? "The cinematography was breathtaking..." : "Purchase access to share your thoughts"}
                   className="bg-black/20 border-white/10 min-h-[160px] rounded-2xl text-zinc-200 resize-none text-lg p-5 focus:ring-primary focus:bg-black/40 transition-all font-medium placeholder:text-zinc-700"
                   value={reviewText}
@@ -426,6 +427,7 @@ export function MovieReviews({
                 aria-checked={hasSpoiler}
                 disabled={!hasAccess || isReviewing}
                 onClick={() => hasAccess && !isReviewing && setHasSpoiler((v) => !v)}
+                data-movie-detail-field
                 className={cn(
                   "flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all duration-200",
                   hasSpoiler
@@ -458,7 +460,7 @@ export function MovieReviews({
               <label className="text-xs font-black uppercase tracking-widest text-zinc-500">
                 Tags <span className="font-normal text-zinc-600">(optional, max {MAX_TAGS})</span>
               </label>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-3 focus-within:border-[#e50914]/40 focus-within:ring-2 focus-within:ring-[#e50914]/20">
+              <div data-movie-detail-field className="rounded-2xl border border-white/10 bg-black/20 p-3 focus-within:border-[#e50914]/40 focus-within:ring-2 focus-within:ring-[#e50914]/20">
                 <div className="mb-2 flex flex-wrap gap-2">
                   {tags.map((t) => (
                     <span
@@ -520,7 +522,7 @@ export function MovieReviews({
       </div>
 
       {/* Review List Section */}
-      <div className="lg:col-span-7 space-y-6 sm:space-y-8 min-w-0">
+      <div data-movie-detail-surface className="min-w-0 space-y-6 rounded-[1.5rem] border border-white/10 p-4 glass-morphism sm:space-y-8 sm:rounded-[2rem] sm:p-6 lg:col-span-7">
         <div className="flex flex-col gap-2 border-b border-white/5 pb-3 sm:flex-row sm:items-center sm:justify-between sm:pb-2">
             <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">Community Reviews</h3>
             <span className="text-xs sm:text-sm font-bold text-zinc-500">{displayReviews.length} total</span>
@@ -538,7 +540,7 @@ export function MovieReviews({
             </div>
           </div>
         ) : displayReviews.length === 0 ? (
-          <div className="rounded-[2rem] border border-dashed border-white/10 bg-white/[0.03] py-12 glass-morphism">
+          <div data-movie-detail-surface className="rounded-[2rem] border border-dashed border-white/10 bg-white/[0.03] py-12 glass-morphism">
             <EmptyState
               icon={MessageSquareOff}
               title="No reviews yet"
@@ -561,33 +563,32 @@ export function MovieReviews({
                  editingId !== rid &&
                  !isAuthor &&
                  !isAdminUser;
+               const reviewAuthor = displayUserName(review);
 
                return (
-                <div key={rid} className="group p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] glass-morphism border-white/5 hover:border-[#e50914]/20 hover:bg-white/5 transition-all duration-500 hover:shadow-2xl hover:-translate-y-1">
-                <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start mb-4 sm:mb-6">
-                  <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/40 p-[2px] shadow-lg shadow-primary/20">
-                      <div className="w-full h-full rounded-[0.9rem] bg-[#0b0b0b] flex items-center justify-center text-white font-black text-xl">
-                        {displayUserName(review).charAt(0) || "U"}
-                      </div>
+                <div data-community-review-card key={rid} className="group rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-colors duration-200 sm:rounded-[2rem] sm:p-6 lg:rounded-[2.5rem] lg:p-8">
+                <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div data-community-avatar className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-base font-bold">
+                      {reviewAuthor.charAt(0).toUpperCase() || "U"}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-3 mb-1">
-                        <p className="font-black text-white text-lg tracking-tight leading-none">
-                          {displayUserName(review)}
+                    <div className="min-w-0">
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
+                        <p className="truncate text-base font-bold leading-tight text-white">
+                          {reviewAuthor}
                         </p>
                         {review.status === "PENDING" && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black uppercase tracking-widest text-amber-500 flex items-center gap-1 animate-pulse">
+                          <span className="flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-500">
                             <Clock className="w-3 h-3" />
                             Pending Appraisal
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-xs font-black text-zinc-500 uppercase tracking-widest">{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-xs font-medium text-zinc-500">{new Date(review.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
                         
                         {isAuthor && review.status === "PENDING" && (
-                          <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-500 ml-auto">
+                          <div className="ml-auto flex items-center gap-2 animate-in fade-in zoom-in duration-500">
                             <button 
                               onClick={() => handleEditInit(review)}
                               disabled={isDeletePending || isUpdating}
@@ -610,9 +611,9 @@ export function MovieReviews({
                     </div>
                   </div>
                   
-                  <div className="flex shrink-0 items-center self-start px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 sm:self-auto">
-                    <Star className="w-3.5 h-3.5 text-[#e50914] fill-[#e50914] mr-2" />
-                    <span className="text-sm font-black text-white">
+                  <div className="flex shrink-0 items-center self-start rounded-full border border-white/10 bg-white/5 px-3 py-1.5 sm:self-auto">
+                    <Star className="mr-2 h-3.5 w-3.5 fill-[#e50914] text-[#e50914]" />
+                    <span className="text-sm font-bold text-white">
                       {RATING_ENUM_TO_NUM[review.rating] ?? review.rating}/10
                     </span>
                   </div>
@@ -679,7 +680,7 @@ export function MovieReviews({
                     )}
 
                   {editingId === rid ? (
-                    <div className="space-y-4 p-6 rounded-3xl bg-white/5 border border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
+                    <div data-movie-detail-surface className="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-6 animate-in fade-in slide-in-from-top-4 duration-500">
                        <div className="flex items-center gap-2 mb-2">
                           {[1, 2, 3, 4, 5].map((s) => (
                              <Star 
@@ -690,6 +691,7 @@ export function MovieReviews({
                           ))}
                        </div>
                        <Textarea 
+                          data-movie-detail-field
                           value={editingText}
                           onChange={(e) => setEditingText(e.target.value)}
                           className="bg-black/40 border-white/10 rounded-xl min-h-[100px] text-zinc-200"
@@ -724,7 +726,7 @@ export function MovieReviews({
                            />
                          </span>
                        </button>
-                       <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+                       <div data-movie-detail-field className="rounded-xl border border-white/10 bg-black/30 p-3">
                          <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-zinc-500">
                            Tags
                          </p>
@@ -791,7 +793,7 @@ export function MovieReviews({
                           Spoilers ahead — read carefully.
                         </div>
                       )}
-                      <p className="text-zinc-300 leading-relaxed font-medium text-lg lg:text-xl pl-1 text-shadow">
+                      <p className="pl-1 text-[15px] font-normal leading-relaxed text-zinc-300 sm:text-base">
                          &ldquo;{review.content}&rdquo;
                       </p>
                     </>
@@ -875,7 +877,7 @@ export function MovieReviews({
                 )}
                 
                 {review.status === "PUBLISHED" && (
-                  <div className="mt-6 flex items-center text-[#e50914] opacity-0 group-hover:opacity-100 transition-opacity font-black text-xs uppercase tracking-widest cursor-pointer">
+                  <div data-review-helpful className="mt-6 flex items-center text-white transition-colors group-hover:text-[#e50914] font-black text-xs uppercase tracking-widest cursor-pointer">
                     Helpful <ChevronRight className="w-4 h-4 ml-1" />
                   </div>
                 )}

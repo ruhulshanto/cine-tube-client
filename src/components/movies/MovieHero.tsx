@@ -174,7 +174,7 @@ export function MovieHero({ movie }: MovieHeroProps) {
       <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0b] via-transparent to-transparent z-10 hidden md:block" />
       
       {/* Dynamic Content Container - Adjusted pt-18 for Spider-Man Style tags */}
-      <div className="absolute inset-0 z-20 flex flex-col justify-end pb-12 md:pb-16">
+      <div className="absolute inset-0 z-20 flex flex-col justify-end pb-20 md:pb-24">
         <div className="container mx-auto px-6 md:px-12 lg:px-20 pt-18 w-full flex flex-col md:flex-row gap-8 items-end animate-in fade-in slide-in-from-bottom-8 duration-1000 overflow-y-visible">
           
           {/* Floating Poster - Apple Class Style */}
