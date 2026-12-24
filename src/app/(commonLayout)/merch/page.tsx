@@ -41,11 +41,12 @@ export default function MerchPage() {
           className="absolute inset-0 -z-10 bg-cover bg-center transition-transform duration-[20s] scale-105"
           style={{
             backgroundImage:
-              "linear-gradient(to top, #0b0b0b 5%, rgba(11,11,11,0.6) 40%, rgba(11,11,11,0.2)), url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=2200&auto=format&fit=crop')",
+              "url('https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=2200&auto=format&fit=crop')",
           }}
         />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(248,250,252,0.96)_5%,rgba(248,250,252,0.84)_45%,rgba(248,250,252,0.68)_100%)] dark:bg-[linear-gradient(to_top,#0b0b0b_5%,rgba(11,11,11,0.6)_40%,rgba(11,11,11,0.2))]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(229,9,20,0.1)_0%,transparent_70%)]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/10 via-transparent to-[#0b0b0b]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/10 via-transparent to-background" />
 
         <div className="relative max-w-4xl text-center">
           <motion.div
@@ -66,7 +67,7 @@ export default function MerchPage() {
             className="text-6xl font-normal leading-[1.1] tracking-wider md:text-8xl lg:text-9xl"
           >
             Wear The <br />
-            <span className="bg-gradient-to-r from-primary via-white to-primary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(229,9,20,0.4)]">Watchlist</span>
+            <span className="bg-gradient-to-r from-primary via-foreground to-primary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(229,9,20,0.4)]">Watchlist</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}

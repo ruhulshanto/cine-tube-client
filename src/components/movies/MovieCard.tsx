@@ -40,9 +40,11 @@ const watchlistDetailsVariants: Variants = {
 export function MovieCard({
   movie,
   showTitleByDefault = false,
+  cinematicTitleFont = false,
 }: {
   movie: Movie;
   showTitleByDefault?: boolean;
+  cinematicTitleFont?: boolean;
 }) {
   const { hasActiveSubscription, purchasedMovieIds, rentedMovieIds, isLoading } = useUserAccess();
 
@@ -126,7 +128,17 @@ export function MovieCard({
         )}>
           <motion.h3
             variants={showTitleByDefault ? watchlistTitleVariants : undefined}
-            className="font-black text-2xl leading-none text-white tracking-tighter drop-shadow-2xl text-shadow-glow line-clamp-2"
+            style={
+              cinematicTitleFont
+                ? { fontFamily: "'Bebas Neue', sans-serif" }
+                : undefined
+            }
+            className={cn(
+              "text-2xl leading-none text-white drop-shadow-2xl line-clamp-2",
+              cinematicTitleFont
+                ? "uppercase tracking-[0.08em] sm:text-3xl"
+                : "font-black tracking-tighter text-shadow-glow",
+            )}
           >
             {movie.title}
           </motion.h3>

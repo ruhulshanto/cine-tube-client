@@ -311,10 +311,16 @@ export function Navbar() {
                     width: profileOpen ? (window.innerWidth < 768 ? 220 : 280) : "100%",
                     borderRadius: profileOpen ? 28 : 99,
                     backgroundColor: profileOpen
-                      ? "rgba(255, 255, 255, 0.12)"
-                      : "rgba(255, 255, 255, 0.05)",
+                      ? isDarkTheme
+                        ? "rgba(255, 255, 255, 0.12)"
+                        : "rgba(255, 255, 255, 0.98)"
+                      : isDarkTheme
+                        ? "rgba(255, 255, 255, 0.05)"
+                        : "rgba(248, 250, 252, 0.94)",
                     boxShadow: profileOpen
-                      ? "0 25px 50px -12px rgba(0, 0, 0, 0.5)"
+                      ? isDarkTheme
+                        ? "0 25px 50px -12px rgba(0, 0, 0, 0.5)"
+                        : "0 25px 50px -12px rgba(15, 23, 42, 0.2)"
                       : "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
                   }}
                   transition={{
@@ -322,14 +328,24 @@ export function Navbar() {
                     ease: [0.23, 1, 0.32, 1],
                     duration: 0.3,
                   }}
-                  className="absolute top-0 right-0 rounded-[10px] border border-white/15 bg-white/5 backdrop-blur-3xl overflow-hidden will-change-[width,height,border-radius]"
+                  className={`absolute top-0 right-0 rounded-[10px] border backdrop-blur-3xl overflow-hidden will-change-[width,height,border-radius] ${
+                    isDarkTheme ? "border-white/15" : "border-slate-200"
+                  }`}
                 >
                   {/* Profile Trigger (Top of the card) */}
                   <div
-                    className="group flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-200 hover:bg-white/5"
+                    className={`group flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors duration-200 ${
+                      isDarkTheme
+                        ? "hover:bg-white/5"
+                        : "hover:bg-slate-100"
+                    }`}
                     onClick={toggleProfileMenu}
                   >
-                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/20 bg-slate-900/80 transition-transform duration-300 group-hover:scale-105">
+                    <div className={`relative h-9 w-9 shrink-0 overflow-hidden rounded-full border transition-transform duration-300 group-hover:scale-105 ${
+                      isDarkTheme
+                        ? "border-white/20 bg-slate-900/80"
+                        : "border-slate-200 bg-white"
+                    }`}>
                       {profileImageUrl ? (
                         <Image
                           src={profileImageUrl}
@@ -345,15 +361,19 @@ export function Navbar() {
                       )}
                     </div>
                     <div className="hidden md:flex flex-col leading-tight min-w-0">
-                      <span className="text-sm font-semibold text-white truncate">
+                      <span className={`text-sm font-semibold truncate ${isDarkTheme ? "text-white" : "text-slate-900"}`}>
                         {displayName}
                       </span>
-                      <span className="text-[11px] uppercase tracking-[0.24em] text-white/60 truncate">
+                      <span className={`text-[11px] uppercase tracking-[0.24em] truncate ${isDarkTheme ? "text-white/60" : "text-slate-500"}`}>
                         {user.role}
                       </span>
                     </div>
                     <ChevronDown
-                      className={`h-4 w-4 text-white/70 transition-transform duration-300 ${profileOpen ? "rotate-180" : "group-hover:text-white"}`}
+                      className={`h-4 w-4 transition-transform duration-300 ${
+                        isDarkTheme
+                          ? `text-white/70 ${profileOpen ? "rotate-180" : "group-hover:text-white"}`
+                          : `text-slate-500 ${profileOpen ? "rotate-180" : "group-hover:text-slate-900"}`
+                      }`}
                     />
                   </div>
 
@@ -365,10 +385,10 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.2 }}
-                        className="border-t border-white/10"
+                        className={`border-t ${isDarkTheme ? "border-white/10" : "border-slate-200"}`}
                       >
-                        <div className="px-4 py-2 bg-white/5">
-                          <p className="truncate text-[11px] text-white/40">
+                        <div className={`px-4 py-2 ${isDarkTheme ? "bg-white/5" : "bg-slate-50"}`}>
+                          <p className={`truncate text-[11px] ${isDarkTheme ? "text-white/40" : "text-slate-500"}`}>
                             {user.email}
                           </p>
                         </div>
@@ -379,9 +399,17 @@ export function Navbar() {
                               <Link
                                 href="/dashboard/admin/movies"
                                 onClick={closeProfileMenu}
-                                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/70 transition-all duration-200 hover:bg-white/10 hover:text-white"
+                                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                                  isDarkTheme
+                                    ? "text-white/70 hover:bg-white/10 hover:text-white"
+                                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                                }`}
                               >
-                                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 transition-colors group-hover:bg-white/10">
+                                <div className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                                  isDarkTheme
+                                    ? "bg-white/5 group-hover:bg-white/10"
+                                    : "bg-slate-100 group-hover:bg-slate-200"
+                                }`}>
                                   <Settings className="h-4 w-4 shrink-0" />
                                 </div>
                                 <span className="font-medium">Admin Panel</span>
@@ -391,9 +419,17 @@ export function Navbar() {
                             <Link
                               href="/watchlist"
                               onClick={closeProfileMenu}
-                              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/70 transition-all duration-200 hover:bg-white/10 hover:text-white"
+                              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                                isDarkTheme
+                                  ? "text-white/70 hover:bg-white/10 hover:text-white"
+                                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                              }`}
                             >
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 transition-colors group-hover:bg-white/10">
+                              <div className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                                isDarkTheme
+                                  ? "bg-white/5 group-hover:bg-white/10"
+                                  : "bg-slate-100 group-hover:bg-slate-200"
+                              }`}>
                                 <Bookmark className="h-4 w-4 shrink-0" />
                               </div>
                               <span className="font-medium">Watchlist</span>
@@ -402,24 +438,40 @@ export function Navbar() {
                             <Link
                               href="/dashboard/profile"
                               onClick={closeProfileMenu}
-                              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/70 transition-all duration-200 hover:bg-white/10 hover:text-white"
+                              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                                isDarkTheme
+                                  ? "text-white/70 hover:bg-white/10 hover:text-white"
+                                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                              }`}
                             >
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 transition-colors group-hover:bg-white/10">
+                              <div className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                                isDarkTheme
+                                  ? "bg-white/5 group-hover:bg-white/10"
+                                  : "bg-slate-100 group-hover:bg-slate-200"
+                              }`}>
                                 <User className="h-4 w-4 shrink-0" />
                               </div>
                               <span className="font-medium">My Profile</span>
                             </Link>
 
-                            <div className="my-1 border-t border-white/5" />
+                            <div className={`my-1 border-t ${isDarkTheme ? "border-white/5" : "border-slate-200"}`} />
 
                             <button
                               onClick={() => {
                                 logout();
                                 closeProfileMenu();
                               }}
-                              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-red-400/70 transition-all duration-200 hover:bg-red-400/10 hover:text-red-400"
+                              className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                                isDarkTheme
+                                  ? "text-red-400/70 hover:bg-red-400/10 hover:text-red-400"
+                                  : "text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                              }`}
                             >
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-400/5 transition-colors group-hover:bg-red-400/10">
+                              <div className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+                                isDarkTheme
+                                  ? "bg-red-400/5 group-hover:bg-red-400/10"
+                                  : "bg-rose-50 group-hover:bg-rose-100"
+                              }`}>
                                 <LogOut className="h-4 w-4 shrink-0" />
                               </div>
                               <span className="font-medium">Sign Out</span>

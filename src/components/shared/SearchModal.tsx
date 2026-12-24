@@ -162,7 +162,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3, delay: 0.15 }}
-                className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 pb-8"
+                className="grid grid-cols-2 gap-5 pb-8 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
               >
                 {results.map((movie, idx) => (
                   <motion.div
@@ -171,31 +171,35 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3, delay: idx * 0.02 }}
                   >
-                    <Link href={moviePath(movie)} onClick={handleClose}>
-                      <div data-theme-cinematic className="group relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-white/5 shadow-lg transition-all duration-300 hover:scale-105 hover:border-primary/50 hover:shadow-2xl">
+                    <Link
+                      href={moviePath(movie)}
+                      onClick={handleClose}
+                      className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:rounded-3xl"
+                    >
+                      <div
+                        data-theme-cinematic
+                        className="group relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/60 hover:shadow-[0_24px_48px_rgba(229,9,20,0.2)] sm:rounded-3xl"
+                      >
                         {movie.posterUrl ? (
                           <img
                             src={movie.posterUrl}
                             alt={movie.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/5 to-white/10">
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950">
                             <SearchIcon className="h-12 w-12 text-white/10" />
                           </div>
                         )}
 
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/40 to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                          <h3 className="text-xs font-bold text-white line-clamp-2">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
+                        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                          <h3
+                            style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+                            className="line-clamp-2 text-2xl uppercase leading-none tracking-[0.08em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-3xl"
+                          >
                             {movie.title}
                           </h3>
-                          <div className="mt-2 flex items-center justify-between text-[10px] text-white/70">
-                            <span>{movie.releaseYear}</span>
-                            <span className="font-bold text-primary">
-                              ★ {movie.averageRating?.toFixed(1) || "N/A"}
-                            </span>
-                          </div>
                         </div>
                       </div>
                     </Link>

@@ -26,18 +26,23 @@ const genreImages: Record<string, string> = {
 
 export default function BrowseGenrePage() {
   return (
-    <main className="min-h-screen bg-[#0b0b0b] text-white overflow-x-hidden">
+    <main
+      data-theme-genre
+      className="min-h-screen bg-background text-foreground overflow-x-hidden"
+    >
       {/* Hero */}
       <section className="relative isolate flex min-h-[85vh] items-center justify-center overflow-hidden px-6 pt-32 pb-24 md:px-12 lg:px-20">
         <div
+          data-genre-hero-background
           className="absolute inset-0 -z-10 bg-cover bg-center transition-transform duration-[20s] scale-105 animate-[pulse_30s_infinite]"
           style={{
             backgroundImage:
-              "linear-gradient(to top, #0b0b0b 5%, rgba(11,11,11,0.6) 40%, rgba(11,11,11,0.2)), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2200&auto=format&fit=crop')",
+              "url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2200&auto=format&fit=crop')",
           }}
         />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(255,255,255,0.96)_5%,rgba(255,255,255,0.72)_40%,rgba(255,255,255,0.18))] dark:bg-[linear-gradient(to_top,#0b0b0b_5%,rgba(11,11,11,0.6)_40%,rgba(11,11,11,0.2))]" />
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(229,9,20,0.1)_0%,transparent_70%)]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/10 via-transparent to-[#0b0b0b]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-primary/10 via-transparent to-background" />
 
         <div className="relative max-w-4xl text-center">
           <motion.div
@@ -57,13 +62,18 @@ export default function BrowseGenrePage() {
             className="text-6xl font-normal leading-[1.1] tracking-wider md:text-8xl lg:text-9xl"
           >
             Pick a Mood, <br />
-            <span className="bg-gradient-to-r from-primary via-white to-primary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(229,9,20,0.4)]">Start Watching</span>
+            <span
+              data-genre-hero-accent
+              className="bg-gradient-to-r from-primary via-foreground to-primary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(229,9,20,0.24)] dark:via-white"
+            >
+              Start Watching
+            </span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-8 mx-auto max-w-2xl text-lg leading-relaxed text-zinc-300 md:text-xl md:leading-9"
+            className="mt-8 mx-auto max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300 md:text-xl md:leading-9"
           >
             Explore our diverse collection organized by genre. Every category opens 
             a personalized view of the catalog designed for your current vibe.
@@ -88,7 +98,10 @@ export default function BrowseGenrePage() {
       </section>
 
       {/* Genres Grid */}
-      <section id="genres" className="relative container mx-auto px-6 py-32 md:px-12 lg:px-20">
+      <section
+        id="genres"
+        className="relative isolate container mx-auto px-6 py-32 text-foreground md:px-12 lg:px-20"
+      >
         <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-white/5 to-transparent" />
         
         <motion.div
@@ -112,17 +125,19 @@ export default function BrowseGenrePage() {
             >
               <Link
                 href={`/movies?genre=${encodeURIComponent(genre)}&sortBy=createdAt&sortOrder=desc`}
-                className="group relative flex aspect-video sm:aspect-square flex-col justify-end overflow-hidden rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5"
+                data-theme-cinematic
+                className="genre-card group relative flex aspect-video sm:aspect-square flex-col justify-end overflow-hidden rounded-2xl transition-all duration-300 hover:border-primary/40"
               >
                 {/* Image Overlay */}
-                <div 
+                <div
                   className="absolute inset-0 transition-transform duration-700 group-hover:scale-110"
                   style={{
-                    backgroundImage: `linear-gradient(to top, rgba(11,11,11,0.9) 0%, rgba(11,11,11,0.4) 60%, rgba(11,11,11,0.1) 100%), url('${genreImages[genre] || "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=800&auto=format&fit=crop"}')`,
+                    backgroundImage: `url('${genreImages[genre] || "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=800&auto=format&fit=crop"}')`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center'
                   }}
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
                 
                 {/* Content */}
                 <div className="relative p-6">
@@ -152,7 +167,8 @@ export default function BrowseGenrePage() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          className="relative overflow-hidden rounded-[3rem] border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.03] p-12 backdrop-blur-xl md:p-20 text-center"
+          data-genre-cta
+          className="relative overflow-hidden rounded-[3rem] border border-border bg-card p-12 text-foreground backdrop-blur-xl md:p-20 text-center"
         >
           <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-primary/20 blur-[100px]" />
           <div className="absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-primary/10 blur-[80px]" />
@@ -166,7 +182,7 @@ export default function BrowseGenrePage() {
               <h2 style={{ fontFamily: "'Bebas Neue', sans-serif" }} className="text-5xl font-normal tracking-wide md:text-7xl">
                 Can&apos;t decide <span className="text-primary">what</span> to watch?
               </h2>
-              <p className="mt-6 text-base text-zinc-400 md:text-lg">
+              <p className="mt-6 text-base text-muted-foreground md:text-lg">
                 Sometimes the best stories are the ones you didn&apos;t know you were looking for. 
                 Browse our entire library and let fate decide.
               </p>

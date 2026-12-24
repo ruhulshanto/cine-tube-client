@@ -97,6 +97,13 @@
     box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.6);
   }
 
+  .genre-card {
+    background: #0b0b0b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  }
+
   .dashboard-themed-card {
     background-color: var(--card);
     border-color: var(--border);
@@ -766,4 +773,25 @@ html.light [data-community-comments] [data-comment-input]::placeholder {
 
 html.light [data-review-helpful]:hover {
   color: #e50914 !important;
+}
+
+html.light [data-theme-genre] [data-genre-hero-background] {
+  background-image:
+    linear-gradient(
+      to top,
+      #f8fafc 5%,
+      rgb(248 250 252 / 84%) 40%,
+      rgb(248 250 252 / 72%) 100%
+    ),
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2200&auto=format&fit=crop") !important;
+}
+
+html.light [data-theme-genre] [data-genre-hero-accent] {
+  background-image: linear-gradient(to right, #e50914, #be123c, #e50914) !important;
+}
+
+html.light [data-theme-genre] [data-genre-cta] {
+  border-color: rgb(148 163 184 / 28%) !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%) !important;
+  box-shadow: 0 20px 54px rgb(15 23 42 / 10%);
 }

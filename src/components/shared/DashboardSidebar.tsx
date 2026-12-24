@@ -53,19 +53,23 @@ function NavLink({
       data-dashboard-link
       data-dashboard-active={isActive ? "true" : "false"}
       className={cn(
-        "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold tracking-tight transition-all",
+        "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium tracking-[0.01em] transition-colors duration-200",
         isActive
-          ? "bg-gradient-to-r from-primary/25 to-primary/5 text-white shadow-[inset_0_0_0_1px_rgba(229,9,20,0.35)]"
-          : "text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100"
+          ? "bg-gradient-to-r from-primary/20 to-primary/[0.04] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(229,9,20,0.28)]"
+          : "text-zinc-400 hover:bg-white/[0.055] hover:text-zinc-100"
       )}
     >
       {Icon ? (
-        <Icon
+        <span
           className={cn(
-            "h-4 w-4 shrink-0 transition-colors",
-            isActive ? "text-primary" : "text-zinc-500 group-hover:text-zinc-300"
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200",
+            isActive
+              ? "bg-primary/10 text-primary"
+              : "bg-white/[0.035] text-zinc-500 group-hover:bg-white/[0.07] group-hover:text-zinc-300"
           )}
-        />
+        >
+          <Icon className="h-[17px] w-[17px]" />
+        </span>
       ) : null}
       {children}
     </Link>
@@ -78,7 +82,7 @@ export function DashboardSidebarContent({ onNavigate }: { onNavigate?: () => voi
   const isAdmin = user?.role === "ADMIN";
 
   return (
-    <nav className="space-y-0.5 pb-6">
+    <nav className="space-y-1 pb-6">
       <NavLink href="/watchlist" icon={Clapperboard} onNavigate={onNavigate}>
         Watchlist
       </NavLink>
@@ -93,11 +97,11 @@ export function DashboardSidebarContent({ onNavigate }: { onNavigate?: () => voi
       </NavLink>
 
       {isAdmin && (
-        <div className="mt-6 border-t border-white/10 pt-5">
-          <p data-dashboard-section-label className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.2em] text-amber-500/90">
+        <div className="mt-6 border-t border-white/[0.08] pt-5">
+          <p data-dashboard-section-label className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-500/80">
             Admin
           </p>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             <NavLink href="/dashboard/admin/insights" icon={BarChart3} onNavigate={onNavigate}>
               Admin insights
             </NavLink>

@@ -464,7 +464,11 @@ function MoviesPageContent() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: Math.min((index % PAGE_SIZE) * 0.05, 0.5) }}
                     >
-                        <MovieCard movie={movie} />
+                        <MovieCard
+                          movie={movie}
+                          showTitleByDefault
+                          cinematicTitleFont
+                        />
                     </motion.div>
                 ))}
                 </div>

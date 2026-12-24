@@ -127,6 +127,7 @@ export default function BrowseRegionPage() {
             >
               <Link
                 href={`/movies?streamingPlatform=&q=${encodeURIComponent(region.name)}`}
+                data-theme-cinematic
                 className="group relative flex aspect-[16/10] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/10"
               >
                 {/* Background Image */}
